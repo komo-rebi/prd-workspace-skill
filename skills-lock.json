@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "prd-workspace": {
+      "commit": "aab743675d2dc9ccd2a87a97d1e22314db08cdeb",
+      "computedHash": "13ee86916ef1e80d6a34d2aaefb10161bc2a2554fadce4f9a7c65c93f486023f",
+      "skillPath": "skills/prd-workspace/SKILL.md",
+      "source": "komo-rebi/prd-workspace-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -10,3 +10,6 @@ node_modules/
 
 # 本机运行数据（如误把 requirements/ 放在仓库内）
 requirements/
+
+# .agents 镜像的符号链接（本机绝对路径，不入库；镜像本体 .agents/ 入库）
+.claude/

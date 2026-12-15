@@ -470,7 +470,8 @@ PRD-workspace-my/                        # 仓库根（npm 包 prd-workspace-my�
 
 ```bash
 npm link                        # 一次，之后任意目录可用 prd 命令（改代码实时生效）
-node bin/cli.js preflight       # 推送/发包前自检（文件齐全、版本一致、语法、无个人路径）
+node bin/cli.js mirror          # 镜像 skills/prd-workspace/ → .agents/（发版第一步）
+node bin/cli.js preflight       # 推送/发包前自检（文件齐全、版本一致、语法、无个人路径、镜像一致）
 node bin/cli.js install         # 同步到本机 pi 技能目录（先备份旧版）
 node bin/cli.js status          # 查看安装源与目标差异
 node bin/cli.js rollback        # 回滚到最近一次备份

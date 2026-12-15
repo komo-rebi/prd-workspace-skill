@@ -138,6 +138,22 @@ function cmdInstall(argv) {
   mirrorInstall(LOCAL, dst, name, skillVersion(LOCAL));
 }
 
+/* ---------- mirror ---------- */
+
+// 仓库内 .agents 镜像（npx skills add 的安装产物，发版第一步）
+function mirrorAgents() {
+  const dir = path.join(pkgRoot, '.agents', 'skills', 'prd-workspace');
+  if (!fs.existsSync(path.join(pkgRoot, '.agents', 'skills'))) return false;
+  rmDir(dir);
+  copyDir(LOCAL, dir);
+  return true;
+}
+
+function cmdMirror() {
+  if (!mirrorAgents()) die('仓库内无 .agents/skills/：先执行 npx skills add komo-rebi/prd-workspace-skill');
+  log(`已镜像 ${skillVersion(LOCAL) || '未知'} → .agents/skills/prd-workspace（${walkSkill(LOCAL).length + 1} 个文件）`);
+}
+
 /* ---------- update ---------- */
 
 function cmdUpdate(argv) {
@@ -266,6 +282,22 @@ function cmdPreflight() {
         if (!/\.(md|js|json)$/.test(e.name)) continue;
         const text = fs.readFileSync(p, 'utf8');
         if (PERSONAL.test(text)) bad.push(`${path.relative(pkgRoot, p)} 含本机个人路径`);
+      }
+    }
+  }
+
+  // 仓库内 .agents 镜像一致性（.agents 是 skills add 的安装产物，必须与唯一编辑点一致）
+  const agentsDir = path.join(pkgRoot, '.agents', 'skills', 'prd-workspace');
+  if (fs.existsSync(agentsDir)) {
+    const srcFiles = walkSkill(LOCAL);
+    const dstFiles = walkSkill(agentsDir);
+    for (const f of srcFiles) if (!dstFiles.includes(f)) bad.push(`镜像 .agents 缺文件 ${f}`);
+    for (const f of dstFiles) if (!srcFiles.includes(f)) bad.push(`镜像 .agents 多出文件 ${f}`);
+    const norm = (s) => s.replace(/\r\n/g, '\n');
+    for (const f of srcFiles) {
+      const d = path.join(agentsDir, f);
+      if (fs.existsSync(d) && norm(fs.readFileSync(path.join(LOCAL, f), 'utf8')) !== norm(fs.readFileSync(d, 'utf8'))) {
+        bad.push(`镜像 .agents 内容漂移 ${f}（改完跑 node bin/cli.js mirror 同步）`);
       }
     }
   }
@@ -536,6 +568,7 @@ function cmdHelp() {
   prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构检查
 
 开发与发版：
+  prd mirror                  镜像 skills/prd-workspace/ → 仓库内 .agents/（发版第一步）
   prd preflight               推送/发包前静态自检
   prd help                    显示本帮助
 
@@ -550,6 +583,7 @@ const cmd = argv[0];
 
 switch (cmd) {
   case 'install': cmdInstall(argv.slice(1)); break;
+  case 'mirror': cmdMirror(); break;
   case 'update': cmdUpdate(argv.slice(1)); break;
   case 'status': cmdStatus(argv.slice(1)); break;
   case 'rollback': cmdRollback(argv.slice(1)); break;
