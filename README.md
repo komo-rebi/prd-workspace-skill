@@ -80,7 +80,8 @@ npx prd-workspace-my init                    # 或全局装后：prd init
 | `prd rollback [--target ...]` | 回滚目标到最近一次备份 | 随包发布 |
 | `prd init [-p <路径>]` | 在当前项目生成 `requirements/` 数据目录（8 项全局资产 + manifest） | 随包发布 |
 | `prd check [path]` | 结构完整性 + 模板标识 + 卫生检查 + 表格结构检查（对应能力四） | 随包发布 |
-| `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无个人路径） | 维护者用 |
+| `prd mirror` | 镜像 `skills/prd-workspace/` → `.agents/skills/prd-workspace/`（发版第一步） | 维护者用 |
+| `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无个人路径、镜像一致） | 维护者用 |
 
 安装完成后，在你的项目会话中触发需求设计流程（触发方式见 `skills/prd-workspace/SKILL.md`），按流程引导建立新迭代或完善老迭代。
 
@@ -437,7 +438,7 @@ PRD-workspace-my/                        # 仓库根（npm 包 prd-workspace-my�
 ├── package.json                         # npm 包定义（bin: prd；files 只带 bin/ + skills/ + README + LICENSE）
 ├── package-lock.json
 ├── bin/
-│   └── cli.js                           # CLI：install / update / status / rollback / preflight / init / check
+│   └── cli.js                           # CLI：install / update / status / rollback / mirror / preflight / init / check
 ├── skills/
 │   └── prd-workspace/                   # 技能本体（唯一编辑点，自包含，安装单位）
 │       ├── SKILL.md                     # 交互式流程定义（能力零~五、判断标准、留痕格式、AI 红线）
@@ -517,7 +518,7 @@ git push                        # 推 GitHub
 | --- | --- |
 | README（本文件，通用规范包定位） | ✅ V1.1 |
 | defaults.md（默认配置） | ✅ V0.9 |
-| package.json + bin/cli.js（npm 包：install / update / status / rollback / preflight / init / check；install 备份+镜像安装） | ✅ V0.5.0 |
+| package.json + bin/cli.js（npm 包：install / update / status / rollback / mirror / preflight / init / check；install 备份+镜像安装） | ✅ V0.5.0 |
 | 打包形态（skills/prd-workspace/ 唯一编辑点 + CHANGELOG + LICENSE + .gitignore/.gitattributes + 插件市场清单） | ✅ V0.5.0 |
 | skills/prd-workspace/SKILL.md（交互流程细化：能力零~五、判断标准、留痕格式、话术规范、AI 红线） | ✅ V0.5 |
 | templates/（PRD 模板、留痕模板、8 项全局资产模板、切片模板、问题清单模板、场景模板，均已带模板标识；空占位行已清除） | ✅ V1.4 |
