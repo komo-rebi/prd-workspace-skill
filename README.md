@@ -43,8 +43,8 @@ prd install --target claude        # 装到 Claude Code：~/.claude/skills/prd-w
 **② npx 一次性安装（不全局装）**
 
 ```bash
-npx github:komo-rebi/prd-workspace-skill install                  # 装到 pi
-npx github:komo-rebi/prd-workspace-skill install --target claude  # 装到 Claude Code
+npx <TGZ> install                  # 装到 pi
+npx <TGZ> install --target claude  # 装到 Claude Code
 ```
 
 **③ npx skills（自动识别已装的 agent）**
@@ -80,7 +80,7 @@ prd rollback     # 不满意回滚到最近一次备份
 
 ```bash
 cd 你的项目
-npx github:komo-rebi/prd-workspace-skill init   # 或装好后：prd init
+npx <TGZ> init   # 或装好后：prd init
 ```
 
 ### CLI 命令
