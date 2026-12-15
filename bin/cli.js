@@ -1,0 +1,564 @@
+#!/usr/bin/env node
+/**
+ * prd-workspace CLI（bin/cli.js）
+ *
+ * install:   备份目标旧版 → 把 skills/prd-workspace/ 镜像安装到 agent 技能目录（默认 pi）
+ * update:    从 npm 拉最新版并安装（npx 等价物：npx prd-workspace-my@latest install）
+ * status:    对比安装源与目标，列出差异文件
+ * rollback:  回滚目标到最近一次备份
+ * preflight: 推送/发包前静态自检（文件齐全、frontmatter、版本一致、无个人路径、语法）
+ * init:      在项目内初始化 requirements/ 数据目录（8 项全局资产 + manifest.md）
+ * check:     结构检查（完整性 + 模板标识 + 卫生 + 表格结构）
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const pkgRoot = path.join(__dirname, '..');
+const pkgJson = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'));
+const TODAY = new Date().toISOString().slice(0, 10);
+
+// 唯一编辑点：skill 本体（安装单位）
+const LOCAL = path.join(pkgRoot, 'skills', 'prd-workspace');
+const CHANGELOG = path.join(LOCAL, 'CHANGELOG.md');
+
+// 全局资产清单（与 defaults.md 第 10 节保持一致；改动时两处同步）
+const GLOBAL_ASSETS = [
+  'glossary.md',
+  'domain-model.md',
+  'exception-catalog.md',
+  'interaction-spec.md',
+  'business-rules.md',
+  'product-background.md',
+  'nfr.md',
+  'acceptance-standards.md',
+];
+
+// 安装目标映射（--target；自定义目录用 --dir）
+const TARGETS = {
+  pi: path.join(os.homedir(), '.pi', 'agent', 'skills', 'prd-workspace'),
+  claude: path.join(os.homedir(), '.claude', 'skills', 'prd-workspace'),
+};
+
+function log(msg) { console.log(msg); }
+function die(msg) { console.error('错误：' + msg); process.exit(1); }
+
+function readArg(argv, flag) {
+  const i = argv.indexOf(flag);
+  return i > -1 && argv[i + 1] ? argv[i + 1] : null;
+}
+
+function copyFile(src, dst) {
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.copyFileSync(src, dst);
+}
+
+function copyDir(src, dst) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dst, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+
+function rmDir(dir) {
+  if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// 技能本体相对文件清单（不含 CHANGELOG.md、不含点文件/点目录）
+function walkSkill(dir, base = '') {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'CHANGELOG.md' || entry.name.startsWith('.')) continue;
+    const rel = base ? base + '/' + entry.name : entry.name;
+    if (entry.isDirectory()) out.push(...walkSkill(path.join(dir, entry.name), rel));
+    else out.push(rel);
+  }
+  return out;
+}
+
+function md5(file) {
+  return crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
+}
+
+function skillVersion(dir) {
+  const p = path.join(dir, 'CHANGELOG.md');
+  if (!fs.existsSync(p)) return null;
+  const m = fs.readFileSync(p, 'utf8').match(/^## (v[\d.]+)/m);
+  return m ? m[1] : null;
+}
+
+function resolveTarget(argv) {
+  const customDir = readArg(argv, '--dir');
+  const target = readArg(argv, '--target') || 'pi';
+  const dst = customDir || TARGETS[target];
+  if (!dst) {
+    die(`未知安装目标：${target}（支持：${Object.keys(TARGETS).join('、')}，或用 --dir 指定目录）`);
+  }
+  return { dst, name: customDir ? `自定义目录(${customDir})` : `target=${target}` };
+}
+
+function backupsDir(dst) {
+  return path.join(path.dirname(dst), '.skill-backups', 'prd-workspace');
+}
+
+// 镜像安装：备份旧版 → 整删重建（旧残留一律清掉）→ 剔除 CHANGELOG.md
+function mirrorInstall(srcDir, dst, label, ver) {
+  if (!fs.existsSync(srcDir)) die(`安装源不存在：${srcDir}`);
+  const backup = backupsDir(dst);
+  if (fs.existsSync(dst)) {
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    copyDir(dst, path.join(backup, stamp));
+    log(`已备份目标旧版 → ${path.join(backup, stamp)}`);
+  }
+  rmDir(dst);
+  copyDir(srcDir, dst);
+  try { fs.unlinkSync(path.join(dst, 'CHANGELOG.md')); } catch (e) { /* 已不存在 */ }
+  if (ver) fs.writeFileSync(path.join(dst, '.version'), ver + '\n', 'utf8');
+  log('');
+  log('【安装完成】');
+  log(`  版本：${ver || '未知'}`);
+  log(`  目标：${label}（${dst}）`);
+  log('');
+  log('下一步：进入你的项目目录，说「开始需求设计」触发技能；');
+  log('技能初始化（能力零）会在项目内生成 requirements/ 数据目录。');
+  log('不满意本次更新可执行：prd rollback');
+}
+
+/* ---------- install ---------- */
+
+function cmdInstall(argv) {
+  const { dst, name } = resolveTarget(argv);
+  mirrorInstall(LOCAL, dst, name, skillVersion(LOCAL));
+}
+
+/* ---------- update ---------- */
+
+function cmdUpdate(argv) {
+  const { dst, name } = resolveTarget(argv);
+  const spec = readArg(argv, '--spec') || `${pkgJson.name}@latest`;
+  const current = fs.existsSync(path.join(dst, 'SKILL.md'))
+    ? (readInstalledVersion(dst) || '未知')
+    : '未安装';
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prd-update-'));
+  log(`正在从 npm 拉取：${spec} ...`);
+  const npmArgs = ["install", "--prefix", tmp, spec, "--no-save", "--no-package-lock", "--no-audit", "--no-fund", "--loglevel=error"];
+  const r = process.platform === "win32"
+    ? spawnSync(["npm", ...npmArgs.map((a) => `"${a.replace(/"/g, "")}"`)].join(" "), { stdio: "inherit", shell: true })
+    : spawnSync("npm", npmArgs, { stdio: "inherit" });
+  if (r.status !== 0) {
+    rmDir(tmp);
+    die(`${spec} 拉取失败（检查网络、包名或版本号）`);
+  }
+
+  const srcDir = path.join(tmp, 'node_modules', pkgJson.name, 'skills', 'prd-workspace');
+  if (!fs.existsSync(srcDir)) {
+    rmDir(tmp);
+    die(`包内缺 skills/prd-workspace/：${spec}`);
+  }
+  const nextVer = skillVersion(srcDir) || '未知';
+  log(`当前版本：${current} → 目标版本：${nextVer}`);
+  mirrorInstall(srcDir, dst, name, nextVer);
+  rmDir(tmp);
+}
+
+function readInstalledVersion(dst) {
+  const p = path.join(dst, '.version');
+  if (!fs.existsSync(p)) return null;
+  return fs.readFileSync(p, 'utf8').trim() || null;
+}
+
+/* ---------- status ---------- */
+
+function cmdStatus(argv) {
+  const { dst, name } = resolveTarget(argv);
+  const lf = walkSkill(LOCAL);
+  const gf = fs.existsSync(dst) ? walkSkill(dst) : [];
+  const onlyLocal = lf.filter((f) => !gf.includes(f));
+  const onlyGlobal = gf.filter((f) => !lf.includes(f));
+  const diff = lf.filter((f) => gf.includes(f) && md5(path.join(LOCAL, f)) !== md5(path.join(dst, f)));
+  log(`安装源版本 ${skillVersion(LOCAL) || '未知'}｜目标[${name}] ${fs.existsSync(dst) ? '已安装' + (readInstalledVersion(dst) ? '（' + readInstalledVersion(dst) + '）' : '') : '未安装'}`);
+  log('安装源：', LOCAL);
+  log('目标  ：', dst);
+  if (onlyLocal.length) log('仅安装源：', onlyLocal.join(', '));
+  if (onlyGlobal.length) log('仅目标：', onlyGlobal.join(', '));
+  if (diff.length) log('内容不同：', diff.join(', '));
+  if (!onlyLocal.length && !onlyGlobal.length && !diff.length) log('✅ 安装源与目标一致');
+}
+
+/* ---------- rollback ---------- */
+
+function cmdRollback(argv) {
+  const { dst, name } = resolveTarget(argv);
+  const backup = backupsDir(dst);
+  if (!fs.existsSync(backup)) die('无备份可回滚');
+  const stamps = fs.readdirSync(backup, { withFileTypes: true })
+    .filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  const last = stamps[stamps.length - 1];
+  if (!last) die('无备份可回滚');
+  rmDir(dst);
+  copyDir(path.join(backup, last), dst);
+  log(`已回滚 [${name}] ← 备份 ${last}（${dst}）`);
+}
+
+/* ---------- preflight ---------- */
+
+function cmdPreflight() {
+  const bad = [];
+  const must = [
+    'SKILL.md', 'defaults.md', 'CHANGELOG.md',
+    'templates/prd-template.md', 'templates/decisions-template.md',
+    'templates/issues-template.md', 'templates/slice-template.md', 'templates/scenario-template.md',
+    'references/check-list.md', 'references/release-check.md',
+    'references/atomic-slice-spec.md', 'references/domain-driven-design.md', 'references/prd-template.md',
+    ...GLOBAL_ASSETS.map((f) => `templates/globals/${f}`),
+  ];
+  for (const f of must) if (!fs.existsSync(path.join(LOCAL, f))) bad.push(`缺文件 skills/prd-workspace/${f}`);
+
+  const skPath = path.join(LOCAL, 'SKILL.md');
+  if (fs.existsSync(skPath)) {
+    const sk = fs.readFileSync(skPath, 'utf8');
+    if (!/^---\nname: prd-workspace\n/.test(sk.replace(/\r\n/g, '\n'))) bad.push('SKILL.md frontmatter 缺 name: prd-workspace');
+    if (!/^description: .+/m.test(sk)) bad.push('SKILL.md frontmatter 缺 description');
+  }
+
+  // 版本一致：package.json / CHANGELOG / package-lock
+  const clVer = (skillVersion(LOCAL) || '').replace(/^v/, '');
+  if (pkgJson.version !== clVer) bad.push(`package.json version(${pkgJson.version}) 与 CHANGELOG(${clVer || '缺失'}) 不一致`);
+  const lockPath = path.join(pkgRoot, 'package-lock.json');
+  if (fs.existsSync(lockPath)) {
+    try {
+      const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+      if (lock.version !== pkgJson.version) bad.push(`package-lock.json version(${lock.version}) 与 package.json(${pkgJson.version}) 不一致`);
+    } catch (e) { bad.push('package-lock.json 解析失败'); }
+  }
+
+  // 发布清单完整性
+  const files = pkgJson.files || [];
+  for (const need of ['bin/', 'skills/prd-workspace/', 'README.md']) {
+    if (!files.includes(need)) bad.push(`package.json files 缺 ${need}`);
+  }
+
+  // 语法
+  try {
+    const r = spawnSync(process.execPath, ['--check', path.join(pkgRoot, 'bin', 'cli.js')], { stdio: 'pipe' });
+    if (r.status !== 0) bad.push('bin/cli.js 语法错误');
+  } catch (e) { bad.push('bin/cli.js 语法检查失败'); }
+
+  // 不得含本机个人路径
+  const PERSONAL = /(\/d\/知识库|[A-Za-z]:[\\/]知识库|[A-Za-z]:[\\/]Users|wly32)/;
+  const scanDirs = [LOCAL, path.join(pkgRoot, 'scenarios')];
+  for (const dir of scanDirs) {
+    if (!fs.existsSync(dir)) continue;
+    const stack = [dir];
+    while (stack.length) {
+      const cur = stack.pop();
+      for (const e of fs.readdirSync(cur, { withFileTypes: true })) {
+        const p = path.join(cur, e.name);
+        if (e.isDirectory()) { stack.push(p); continue; }
+        if (!/\.(md|js|json)$/.test(e.name)) continue;
+        const text = fs.readFileSync(p, 'utf8');
+        if (PERSONAL.test(text)) bad.push(`${path.relative(pkgRoot, p)} 含本机个人路径`);
+      }
+    }
+  }
+
+  // 场景集齐全
+  for (let i = 1; i <= 8; i += 1) {
+    const n = String(i).padStart(2, '0');
+    const dir = path.join(pkgRoot, 'scenarios');
+    const hit = fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f.startsWith(`S-${n}_`));
+    if (!hit) bad.push(`缺场景 scenarios/S-${n}_*.md`);
+  }
+
+  if (bad.length) {
+    log('preflight 失败：');
+    for (const b of bad) log('  - ' + b);
+    process.exitCode = 1;
+    return;
+  }
+  log(`preflight 通过（版本 v${clVer}，skill 文件 ${walkSkill(LOCAL).length + 1} 个）`);
+}
+
+/* ---------- init ---------- */
+
+function buildManifest() {
+  const assetRows = GLOBAL_ASSETS
+    .map((f) => `| ${f} | 已建 | V0.1 | ${TODAY} |`)
+    .join('\n');
+  return `# 需求工程状态清单（manifest）
+
+> 本文件由 prd-workspace 技能维护，是需求定位与资产检查的依据。请勿手工删除。
+
+## 产品信息
+- 产品名：（待填写，可由技能初始化时询问）
+- 全局资产版本：V0.1
+- 最近更新：${TODAY}
+
+## 全局资产状态
+| 资产文件 | 状态 | 版本 | 最近更新 |
+| --- | --- | --- | --- |
+${assetRows}
+
+## 迭代列表
+| 编号 | 需求名 | 等级 | 状态 | 目录 |
+| --- | --- | --- | --- | --- |
+
+## 变更记录
+| 时间 | 变更 | 依据条款 |
+| --- | --- | --- |
+| ${TODAY} | CLI init 初始化 8 项全局资产 + manifest | R2 |
+`;
+}
+
+function cmdInit(argv) {
+  const p = readArg(argv, '-p') || readArg(argv, '--path');
+  const root = p ? path.resolve(p) : process.cwd();
+  const reqDir = path.join(root, 'requirements');
+
+  if (fs.existsSync(reqDir)) {
+    log(`提示：${reqDir} 已存在，跳过初始化（不覆盖已有数据）。`);
+    return;
+  }
+
+  const srcGlobals = path.join(LOCAL, 'templates', 'globals');
+  if (!fs.existsSync(srcGlobals)) die(`包内模板缺失：${srcGlobals}`);
+
+  fs.mkdirSync(path.join(reqDir, 'globals'), { recursive: true });
+  for (const f of GLOBAL_ASSETS) {
+    const src = path.join(srcGlobals, f);
+    if (!fs.existsSync(src)) die(`全局资产模板缺失：${src}`);
+    fs.copyFileSync(src, path.join(reqDir, 'globals', f));
+  }
+  fs.writeFileSync(path.join(reqDir, 'manifest.md'), buildManifest(), 'utf8');
+
+  log('');
+  log('【初始化完成】');
+  log(`  数据目录：${reqDir}`);
+  log('  全局资产：globals/ 下 8 项已生成');
+  log('  状态清单：manifest.md 已生成（产品名待填写）');
+  log('');
+  log('下一步：说「开始需求设计」建立第一个迭代。');
+}
+
+/* ---------- check ---------- */
+
+const EMPTY_ROW = /^\|[\s|]*\|$/;
+const TIME_RE = /20\d{2}-\d{2}-\d{2} \d{2}:\d{2}/g;
+const ROW_TIME = /^\| (20\d{2})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) \|/;
+
+function walkMd(dir, out) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkMd(p, out);
+    else if (entry.name.endsWith('.md')) out.push(p);
+  }
+  return out;
+}
+
+function toDate(y, m, d, hh, mm) {
+  return new Date(+y, +m - 1, +d, +hh, +mm);
+}
+
+function checkTables(file, lines, issues) {
+  let i = 0;
+  while (i < lines.length) {
+    const t = lines[i].trim();
+    if (!t.startsWith('|')) { i += 1; continue; }
+
+    let j = i;
+    while (j < lines.length && lines[j].trim().startsWith('|')) j += 1;
+
+    const lastRow = lines[j - 1].trim();
+    if (EMPTY_ROW.test(lastRow)) {
+      issues.push({ file, line: j, type: '表格结构', msg: '表尾空占位行（|  |  |），会诱导在空行后追加' });
+    }
+
+    let k = j;
+    while (k < lines.length && lines[k].trim() === '') k += 1;
+    if (k < lines.length && k > j && lines[k].trim().startsWith('|')) {
+      issues.push({ file, line: k + 1, type: '表格结构', msg: '表格中间有空行，表格在此被截断为普通文字' });
+    }
+
+    i = j;
+  }
+}
+
+function checkTimes(file, lines, issues, now) {
+  const text = lines.join('\n');
+  const found = text.match(TIME_RE) || [];
+  for (const s of found) {
+    const m = s.match(/^(20\d{2})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+    if (!m) continue;
+    if (toDate(m[1], m[2], m[3], m[4], m[5]) > now) {
+      issues.push({ file, line: 0, type: '时间', msg: `时间晚于系统时间：${s}` });
+    }
+  }
+
+  if (!/decisions\.md$/.test(file)) return;
+  const rows = [];
+  lines.forEach((line, idx) => {
+    const m = line.match(ROW_TIME);
+    if (m) rows.push({ ts: `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`, line: idx + 1 });
+  });
+
+  for (let n = 1; n < rows.length; n += 1) {
+    if (rows[n].ts < rows[n - 1].ts) {
+      issues.push({ file, line: rows[n].line, type: '时间', msg: `留痕时间未升序：${rows[n - 1].ts} → ${rows[n].ts}` });
+    }
+  }
+
+  let run = 1;
+  for (let n = 1; n < rows.length; n += 1) {
+    run = rows[n].ts === rows[n - 1].ts ? run + 1 : 1;
+    if (run === 3) {
+      issues.push({ file, line: rows[n].line, type: '时间', msg: `连续 3 行以上同一时间 ${rows[n].ts}（攒批写信号）` });
+    }
+  }
+}
+
+function checkTemplateId(file, lines, issues) {
+  const head = lines.slice(0, 5).join('\n');
+  const m = head.match(/prd-workspace-template:\s*([\w-]+)\s+v([\d.]+)\s*\|\s*required:\s*([^>]+?)\s*-->/);
+  if (!m) {
+    issues.push({ file, line: 1, type: '完整性', msg: '文件头缺模板标识' });
+    return;
+  }
+  const heads = lines.filter((l) => /^#{1,4}\s/.test(l)).join('\n').replace(/\s+/g, '');
+  for (const item of m[3].split(',').map((s) => s.trim().replace(/\s+/g, '')).filter(Boolean)) {
+    if (!heads.includes(item)) {
+      issues.push({ file, line: 1, type: '完整性', msg: `必备章节缺失：${item}` });
+    }
+  }
+}
+
+function cmdCheck(argv) {
+  const p = readArg(argv, '-p') || readArg(argv, '--path') ||
+    argv.find((a) => a !== '-p' && a !== '--path' && !a.startsWith('-')) || process.cwd();
+  const abs = path.resolve(p);
+  let reqDir = abs;
+  if (path.basename(abs) !== 'requirements') reqDir = path.join(abs, 'requirements');
+  if (!fs.existsSync(reqDir)) {
+    die(`找不到 ${reqDir}：先执行 prd init，或在参数里指定项目路径`);
+  }
+
+  const now = new Date();
+  const issues = [];
+  const notes = [];
+
+  for (const f of GLOBAL_ASSETS) {
+    if (!fs.existsSync(path.join(reqDir, 'globals', f))) {
+      issues.push({ file: `globals/${f}`, line: 0, type: '完整性', msg: '全局资产缺失' });
+    }
+  }
+  if (!fs.existsSync(path.join(reqDir, 'manifest.md'))) {
+    issues.push({ file: 'manifest.md', line: 0, type: '完整性', msg: 'manifest.md 缺失' });
+  }
+  const iterRoot = path.join(reqDir, 'iterations');
+  if (fs.existsSync(iterRoot)) {
+    for (const entry of fs.readdirSync(iterRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      for (const f of ['prd.md', 'decisions.md']) {
+        if (!fs.existsSync(path.join(iterRoot, entry.name, f))) {
+          issues.push({ file: `iterations/${entry.name}/${f}`, line: 0, type: '完整性', msg: '迭代文件缺失' });
+        }
+      }
+    }
+  }
+
+  const SANITARY = /(草稿|临时|draft|\btmp\b|todo|backup|\.bak|副本)/i;
+  const mdFiles = fs.existsSync(reqDir) ? walkMd(reqDir, []) : [];
+  for (const f of fs.readdirSync(reqDir, { withFileTypes: true })) {
+    if (f.isFile() && SANITARY.test(f.name)) {
+      notes.push({ file: f.name, msg: '临时/过程文档，建议归档到 archive/ 或删除（删除属 C5，先问用户）' });
+    }
+  }
+
+  for (const file of mdFiles) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    checkTables(file, lines, issues);
+    checkTimes(file, lines, issues, now);
+    if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
+  }
+
+  issues.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)));
+  const rel = (f) => (f.startsWith(reqDir) ? path.relative(reqDir, f) : f);
+
+  log('');
+  log('【结构检查结果】');
+  log(`  检查目录：${reqDir}`);
+  log(`  当前时间：${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+  log(`  扫描文件：${mdFiles.length} 个`);
+  log('');
+  log(`【正常项】${issues.length === 0 ? '全部通过' : `共 ${issues.length} 项异常`}`);
+  if (issues.length) {
+    log('【异常项】');
+    for (const it of issues) {
+      const pos = it.line ? `:${it.line}` : '';
+      log(`  - ${rel(it.file)}${pos} ${it.type}：${it.msg}`);
+    }
+  } else {
+    log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过');
+  }
+  log('【建议动作】');
+  if (notes.length) {
+    for (const n of notes) log(`  - ${n.file}：${n.msg}`);
+  } else {
+    log('  - 无');
+  }
+  if (issues.length) {
+    log('');
+    log('异常项按 skill 第 5 节分级决策处理（补建属 R，删除属 C5 先问用户）。');
+  }
+  process.exitCode = issues.length ? 1 : 0;
+}
+
+/* ---------- help ---------- */
+
+function cmdHelp() {
+  log(`prd-workspace CLI（命令名 prd）
+
+安装与更新：
+  prd install [--target pi|claude] [--dir <目录>]   备份旧版 → 镜像安装（默认 pi）
+  prd update  [--target pi|claude] [--dir <目录>]   从 npm 拉最新版并安装
+  prd status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异
+  prd rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份
+
+项目内使用：
+  prd init [-p <项目路径>]    在项目内初始化 requirements/ 数据目录
+  prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构检查
+
+开发与发版：
+  prd preflight               推送/发包前静态自检
+  prd help                    显示本帮助
+
+npx 一次性用法（发布后）：npx prd-workspace-my install
+更新：prd update  或  npx prd-workspace-my@latest install`);
+}
+
+/* ---------- 入口 ---------- */
+
+const argv = process.argv.slice(2);
+const cmd = argv[0];
+
+switch (cmd) {
+  case 'install': cmdInstall(argv.slice(1)); break;
+  case 'update': cmdUpdate(argv.slice(1)); break;
+  case 'status': cmdStatus(argv.slice(1)); break;
+  case 'rollback': cmdRollback(argv.slice(1)); break;
+  case 'preflight': cmdPreflight(); break;
+  case 'init': cmdInit(argv.slice(1)); break;
+  case 'check': cmdCheck(argv.slice(1)); break;
+  case 'help':
+  case '--help':
+  case '-h':
+  case undefined: cmdHelp(); break;
+  default: die(`未知命令：${cmd}（运行 prd help 查看用法）`);
+}

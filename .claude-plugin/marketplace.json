@@ -1,0 +1,15 @@
+{
+  "name": "prd-workspace-skills",
+  "owner": {
+    "name": "wly32"
+  },
+  "plugins": [
+    {
+      "name": "prd-workspace",
+      "source": "./skills/prd-workspace",
+      "description": "需求工程流程引导技能：定位落点→补建全局资产→PRD 骨架→结构检查→评分准入→拆片→验证闭环",
+      "version": "0.5.0",
+      "keywords": ["prd", "requirements", "skill", "ddd", "agent"]
+    }
+  ]
+}

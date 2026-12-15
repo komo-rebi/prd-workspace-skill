@@ -1,0 +1,27 @@
+{
+  "name": "prd-workspace-my",
+  "version": "0.5.0",
+  "description": "prd-workspace skill：AI 产品研发团队需求工程规范（定位落点→补建资产→PRD 骨架→结构检查→评分准入→拆片→验证闭环）。prd install 安装到 agent 技能目录（pi/claude/自定义），prd update 从 npm 更新。",
+  "bin": {
+    "prd": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "skills/prd-workspace/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "prd",
+    "requirements",
+    "skill",
+    "agent",
+    "pi",
+    "claude",
+    "ddd"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=16"
+  }
+}
