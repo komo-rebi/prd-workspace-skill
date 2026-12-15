@@ -603,8 +603,9 @@ function cmdHelp() {
   prd preflight               推送前静态自检
   prd help                    显示本帮助
 
-一次性安装（不依赖 npm 发布）：
-  npx github:komo-rebi/prd-workspace-skill install [--target pi|claude]
+一次性安装（从 GitHub 压缩包，不依赖 npm 发布）：
+  npm i -g https://github.com/komo-rebi/prd-workspace-skill/archive/refs/heads/main.tar.gz
+  npx https://github.com/komo-rebi/prd-workspace-skill/archive/refs/heads/main.tar.gz install [--target pi|claude]
   npx skills add komo-rebi/prd-workspace-skill
 更新：重新执行上面任意一条，或已装好后跑 prd update / prd rollback`);
 }
