@@ -182,11 +182,11 @@ function cmdUpdate(argv) {
   rmDir(tmp);
 }
 
-// 更新源：默认从 package.json 的 repository 推导 GitHub 仓（无需 npm 发布）
+// 更新源：默认从 package.json 的 repository 推导 GitHub 仓库 main 分支压缩包（无需 npm 发布，也不依赖本机 git/ssh）
 function repoSpec() {
   const u = (pkgJson.repository && (pkgJson.repository.url || pkgJson.repository)) || '';
   const m = /github\.com[:/]([^/]+)\/([^/.]+?)(?:\.git)?\/?$/.exec(String(u));
-  return m ? `github:${m[1]}/${m[2]}` : `${pkgJson.name}@latest`;
+  return m ? `https://github.com/${m[1]}/${m[2]}/archive/refs/heads/main.tar.gz` : `${pkgJson.name}@latest`;
 }
 
 // 用 npm 拉取并放到临时 prefix；若走代理失败，则去掉代理环境变量直连重试一次

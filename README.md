@@ -30,26 +30,34 @@
 
 ### 2.1 安装 skill（走 GitHub，不需要 npm 账号）
 
-> 本包未发布到 npm 注册表：所有通道都从 GitHub 公开仓库 `komo-rebi/prd-workspace-skill` 拉取，npx 直接可用。
+> 本包未发布到 npm 注册表：所有通道都从 GitHub 公开仓库 `komo-rebi/prd-workspace-skill` 拉取，npx / npm 直接可用。以下 `<TGZ>` 代指 `https://github.com/komo-rebi/prd-workspace-skill/archive/refs/heads/main.tar.gz`。
 
-**① npx github（一条命令装到 agent 技能目录）**
+**① npm i -g 装 CLI，再用 prd 安装与更新（推荐，最像常规 npm 包）**
 
 ```bash
-npx github:komo-rebi/prd-workspace-skill install                  # 装到 pi：~/.pi/agent/skills/prd-workspace/
-npx github:komo-rebi/prd-workspace-skill install --target claude  # 装到 Claude Code：~/.claude/skills/prd-workspace/
+npm i -g <TGZ>                     # 全局装 prd 命令（从 GitHub 压缩包，无需 npm 账号）
+prd install                        # 装 skill 到 pi：~/.pi/agent/skills/prd-workspace/
+prd install --target claude        # 装到 Claude Code：~/.claude/skills/prd-workspace/
 ```
 
-**② npx skills（自动识别已装的 agent，同时生成仓库内 .agents 镜像）**
+**② npx 一次性安装（不全局装）**
+
+```bash
+npx github:komo-rebi/prd-workspace-skill install                  # 装到 pi
+npx github:komo-rebi/prd-workspace-skill install --target claude  # 装到 Claude Code
+```
+
+**③ npx skills（自动识别已装的 agent）**
 
 ```bash
 npx skills add komo-rebi/prd-workspace-skill
 ```
 
-**③ Claude Code 插件市场**
+**④ Claude Code 插件市场**
 
 在 Claude Code 会话里：`/plugin marketplace add komo-rebi/prd-workspace-skill`，然后 Browse and install plugins → `prd-workspace` → Install。
 
-**④ git clone + 手动拷贝（任何 agent 通用）**
+**⑤ git clone + 手动拷贝（任何 agent 通用）**
 
 ```bash
 git clone https://github.com/komo-rebi/prd-workspace-skill.git
@@ -58,15 +66,15 @@ cp -r prd-workspace-skill/skills/prd-workspace ~/.pi/agent/skills/prd-workspace
 
 ### 2.2 后期更新与回滚
 
-装好 skill 后（技能目录里已有 `prd` CLI），在任意目录执行：
+全局装过 CLI（通道 ①）后，在任意目录执行：
 
 ```bash
-prd update       # 从 GitHub 仓库拉最新版并安装（先备份旧版到同级 .skill-backups/）
+prd update       # 从 GitHub 仓库 main 分支压缩包拉最新版并安装（先备份旧版到同级 .skill-backups/）
 prd status       # 看安装源 vs 本机目标差异
 prd rollback     # 不满意回滚到最近一次备份
 ```
 
-没有 `prd` 命令时，直接重跑 2.1 的 ① 或 ② 也是更新（`npx github:komo-rebi/prd-workspace-skill install`）。
+没装全局 CLI 时，重跑通道 ② 或 ③ 也是更新；要刷新全局 CLI 本身，重跑 `npm i -g <TGZ>`。
 
 ### 2.3 在项目里初始化需求数据目录
 
@@ -80,7 +88,7 @@ npx github:komo-rebi/prd-workspace-skill init   # 或装好后：prd init
 | 命令 | 作用 | 发布状态 |
 | --- | --- | --- |
 | `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill | 随仓库发布 |
-| `prd update [--target ...] [--spec <来源>]` | 从 GitHub 拉最新版并安装（默认 `github:komo-rebi/prd-workspace-skill`） | 随仓库发布 |
+| `prd update [--target ...] [--spec <来源>]` | 从 GitHub main 压缩包拉最新版并安装（默认由 `package.json.repository` 推导） | 随仓库发布 |
 | `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | 随仓库发布 |
 | `prd rollback [--target ...]` | 回滚目标到最近一次备份 | 随仓库发布 |
 | `prd init [-p <路径>]` | 在当前项目生成 `requirements/` 数据目录（8 项全局资产 + manifest） | 随仓库发布 |

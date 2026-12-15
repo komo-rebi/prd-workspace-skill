@@ -199,7 +199,7 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | 子命令 | 功能 | 数据目录参数 |
 | --- | --- | --- |
 | `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill（SKILL.md + defaults.md + templates/ + references/，剔除 CHANGELOG.md） | - |
-| `prd update [--target ...] [--spec <来源>]` | 从 GitHub 仓库拉最新版并安装（默认 `github:komo-rebi/prd-workspace-skill`；等价 `npx github:komo-rebi/prd-workspace-skill install`） | - |
+| `prd update [--target ...] [--spec <来源>]` | 从 GitHub 仓库 main 分支压缩包拉最新版并安装（由 `package.json.repository` 推导，可用 `--spec` 换源） | - |
 | `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | - |
 | `prd rollback [--target ...]` | 目标回滚到最近一次备份 | - |
 | `prd mirror` | 镜像 `skills/prd-workspace/` → 仓库内 `.agents/skills/prd-workspace/` | 在规范包根目录执行 |
@@ -236,4 +236,4 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | V0.8 | 留痕时间改为写入时读系统时钟、不攒批（第 11.3 节）；`prd check` 实现并增加表格结构检查（第 14 节）；模板删空占位行 | scenarios/runs/V0.1/ | 2026-12-14 |
 | V0.9 | 新增 S-08 老迭代增量变更场景（覆盖同步核对与「本期跳过」复核）；`prd install` 兼容 SKILL.md/skill.md 两种大小写；check-list 补结构检查清单；baselines 记量规变更 | - | 2026-12-14 |
 | V1.0 | npm 打包形态对齐：技能收拢到 `skills/prd-workspace/`；修第 1 节安装目标路径笔误；第 14 节补 update/status/rollback/preflight 四个子命令 | - | 2026-12-15 |
-| V1.1 | 第 14 节 update 改为从 GitHub 仓库拉取（默认 `github:komo-rebi/prd-workspace-skill`，不依赖 npm 发布），补 `prd mirror` 行 | - | 2026-12-15 |
+| V1.1 | 第 14 节 update 改为从 GitHub 仓库拉取（GitHub archive 压缩包，不依赖 npm 发布），补 `prd mirror` 行 | - | 2026-12-15 |

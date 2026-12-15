@@ -4,6 +4,10 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.2（2026-12-15）
+- **更新源改为 GitHub 仓库 main 分支压缩包**（`https://github.com/<owner>/<repo>/archive/refs/heads/main.tar.gz`）：不依赖本机 git/ssh，带代理环境也能拉；`github:owner/repo` 简写在本机曾退回 ssh 导致 Permission denied
+- README 快速开始以「`npm i -g <tarball 地址>` 全局装 prd CLI → `prd install` / `prd update`」为首选通道（无需 npm 账号）
+
 ## v0.5.1（2026-12-15）
 - **更新源改为 GitHub 仓库**：`prd update` 默认从 `package.json.repository` 推导 `github:komo-rebi/prd-workspace-skill`，不再依赖 npm 发布（`--spec` 仍可换源）；代理环境拉取失败时自动去掉代理变量直连重试一次；临时包目录查找放宽为任意含 `skills/prd-workspace/` 的包
 - **package.json 补 repository / homepage / bugs**（供 update 推导与 GitHub 链接）

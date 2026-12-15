@@ -288,5 +288,5 @@ description: 需求工程流程引导技能。当用户要开始需求设计、�
 
 - 本文件位于仓库 `skills/prd-workspace/SKILL.md`（唯一编辑点），`prd install` 按整目录镜像到 agent 技能目录（`~/.pi/agent/skills/prd-workspace/`）。
 - 安装内容：SKILL.md + defaults.md + templates/ + references/，整体复制，保证离线可用。
-- 更新：`prd update`（从 GitHub 仓库拉最新版，先备份旧版；等价 `npx github:komo-rebi/prd-workspace-skill install`）；不满意回滚：`prd rollback`。
+- 更新：`prd update`（从 GitHub 仓库 main 压缩包拉最新版，先备份旧版）；不满意回滚：`prd rollback`。
 - 安装后使用：在任意项目中触发本技能（说「开始需求设计」等），AI 按 `requirements/` 状态自动走能力零~四。
