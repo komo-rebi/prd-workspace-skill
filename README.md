@@ -4,6 +4,55 @@
 >
 > 一套可安装、可复用的需求工程规范包。面向使用 AI 编程工具的产品研发团队，把需求文档从个人写作习惯，变成团队可执行、可衡量的工程标准。安装到 AI agent 技能目录后，可在任何项目中触发使用。
 
+## 工作流程图
+
+**当前流程图快照：v0.5.3**（流程本体同 v0.5.2，全图见 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)；v0.5.3 增量为流程图版本留存机制，见 [`docs/flow/flow-v0.5.3.md`](docs/flow/flow-v0.5.3.md)）
+
+```mermaid
+flowchart TD
+  IN(["用户触发：开始需求设计 / 建新需求 / 完善 PRD / 检查结构 / 打分 / 拆切片"])
+  IN --> Q0{"§0 任务快速判定"}
+  Q0 -- "意图不明" --> ASK["先问清：新建 / 完善 / 检查"]
+  Q0 -- "明确" --> K0
+
+  subgraph K0G["能力零：初始化 §1"]
+    K0{"requirements/ 存在？"}
+    K0 -- "不存在" --> K0A["读 defaults 第 10 节 8 项资产清单 → ⚠ 先问产品名 → 复制 templates/globals → 生成 manifest.md → 汇报"]
+    K0 -- "存在" --> K0B["校验 8 项齐全性；缺失 → 转能力二补建（不阻塞，按分级）"]
+  end
+
+  K0A --> NEXT
+  K0B --> NEXT
+  NEXT{"分流"}
+
+  NEXT -- "新需求" --> P1["能力一 定位 §2 + 能力二 公共材料检查 §3（R1~R4 直接补 / C1~C5 问用户）"]
+  NEXT -- "老迭代完善" --> P1
+  NEXT -- "结构检查" --> P4["能力四 结构检查 §7<br/>完整性 4 项 + 卫生 2 项 → 清单；删除 C5 先问"]
+  NEXT -- "质量评分" --> P5["§6.2 评分草案（AI 初评，人确认）"]
+  NEXT -- "开发期" --> P5B["能力五 §8<br/>前置：⑤研发准入完成，PRD=已发布（基线）"]
+
+  P1 --> P3{"落点 §2"}
+  P3 -- "全新 / 新需求" --> P3A["能力三 4.1 新建迭代<br/>PRD-YYYY-NNN → 建目录 → 模板初始化 → 登记 manifest"]
+  P3 -- "老迭代" --> P3B["能力三 4.2 变更流程<br/>判类型 → 改 prd（V1.x / V2.0）→ 登记 → 回填 → 同步核对 9 项 + 跳过复核"]
+  P3A --> P6["§6.1 编写辅助（模板 required 逐模块，每次写盘 ≤3~4）"]
+  P3B --> P6
+  P6 --> P7["§6.2 质量评分 → §6.3 研发准入 DoR"]
+  P7 --> P8{"DoR 通过（人确认）？"}
+  P8 -- "否" --> P6
+  P8 -- "是：状态=已发布（基线）" --> P5B
+  P5B --> P9["能力五：等级适配（L1/L2/L3）→ 拆解清单确认 → 生成切片<br/>→ 子 agent 并行验证 → coverage.md → issues.md + 修复循环 → 门禁（人确认）"]
+
+  P4 --> OUT["检查结果清单（正常 / 异常 / 建议）→ 异常按 §5 处理"]
+  P9 --> TR
+  OUT --> TR
+  TR["全程贯穿 §5：决策分级 R1~R4 直接执行 / C1~C5 先问用户；<br/>留痕 decisions.md + 资产变更表，时间读系统时钟；§11 七条 AI 红线"]
+```
+
+- 细枝末节版（每块闸门 / 产物 / 条款锚点 + 本版增量）：[`docs/flow/`](docs/flow/README.md)（索引：版本 / 日期 / 类型 / 一句话增量 / 快照）
+- 可视化增强版（HTML，自包含可打印，全展开）：[`docs/flow/flow-current.html`](docs/flow/flow-current.html)
+
+发版规则：**每个版本必有一份 `docs/flow/flow-v<版本>.md` 快照**（流程没变就写一行沿用），索引顶部加一行；`prd preflight` 断言：索引↔CHANGELOG↔package.json↔README 版本一致；基线 v0.5.2 起每版必有索引行与快照文件；HTML 含「当前快照 v<最新版本>」；**skill 文本指纹锁**（最新快照元信息记 `skill 文本指纹`，磁盘指纹≠记录 → 改了 skill 没升版/没写快照直接失败，当前值跑 `prd fingerprint`）；`git tag v<版本>` 留存。历史起点 = v0.5.2（更早不回填）。
+
 ## 一、这是什么
 
 ### 1.1 核心理念
@@ -451,7 +500,7 @@ PRD-workspace-my/                        # 仓库根（GitHub: komo-rebi/prd-wor
 ├── package.json                         # 包定义（bin: prd；repository 指向 GitHub，供 prd update 推导更新源）
 ├── package-lock.json
 ├── bin/
-│   └── cli.js                           # CLI：install / update / status / rollback / mirror / preflight / init / check
+│   └── cli.js                           # CLI：install / update / status / rollback / mirror / fingerprint / preflight / init / check
 ├── skills/
 │   └── prd-workspace/                   # 技能本体（唯一编辑点，自包含，安装单位）
 │       ├── SKILL.md                     # 交互式流程定义（能力零~五、判断标准、留痕格式、AI 红线）
@@ -470,6 +519,7 @@ PRD-workspace-my/                        # 仓库根（GitHub: komo-rebi/prd-wor
 │           ├── prd-template.md          # 模板参考资料
 │           ├── atomic-slice-spec.md     # 切片拆解规范（能力五）
 │           └── release-check.md         # 发布验证流程（benchmark）
+├── docs/flow/                           # 工作流程图版本留存（索引 README + 每版 flow-v<版本>.md + flow-current.html）
 ├── scenarios/                           # benchmark 场景集 S-01~S-08（维护者用，不随包发布）
 ├── baselines.md                         # benchmark 基线记录（不随包发布）
 ├── .agents/skills/prd-workspace/        # npx skills add 的仓库内镜像（prd mirror 同步，preflight 校验）
@@ -487,11 +537,13 @@ PRD-workspace-my/                        # 仓库根（GitHub: komo-rebi/prd-wor
 ```bash
 npm link                        # 一次，之后任意目录可用 prd 命令（改代码实时生效）
 node bin/cli.js mirror          # 镜像 skills/prd-workspace/ → .agents/（发版第一步）
+node bin/cli.js fingerprint     # 拿当前 skill 文本指纹（写 docs/flow/flow-v<新版>.md 元信息表用）
 node bin/cli.js preflight       # 推送/发包前自检（文件齐全、版本一致、语法、无个人路径、镜像一致）
 node bin/cli.js install         # 同步到本机 pi 技能目录（先备份旧版）
 node bin/cli.js status          # 查看安装源与目标差异
 node bin/cli.js rollback        # 回滚到最近一次备份
 git push                        # 推送 GitHub（使用者 prd update 即拿到新版）
+git tag v<版本> && git push --tags   # 版本留存打标签
 ```
 
 版本号三处同步：`package.json`、`package-lock.json`、`skills/prd-workspace/CHANGELOG.md` 顶部，`preflight` 会校验一致。

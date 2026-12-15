@@ -203,12 +203,14 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | - |
 | `prd rollback [--target ...]` | 目标回滚到最近一次备份 | - |
 | `prd mirror` | 镜像 `skills/prd-workspace/` → 仓库内 `.agents/skills/prd-workspace/` | 在规范包根目录执行 |
+| `prd fingerprint` | 打印当前 skill 文本指纹（sha256 前 12 位，不含 CHANGELOG.md） | 在规范包根目录执行 |
 | `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无本机个人路径、镜像一致） | 在规范包根目录执行 |
 | `prd init` | 在当前项目生成 requirements/：8 项全局资产模板 + manifest.md | 默认当前目录，支持 `-p <路径>` |
 | `prd check [path]` | 结构完整性 + 模板标识核对 + 卫生检查（临时/过程文档扫描）+ 表格结构检查（未来时间、留痕时间未升序、连续 3 行以上同一时间、表尾空占位行、表格中间空行） | 默认当前目录的 requirements/ |
 | `prd verify`（后置） | 发布验证自动化：跑 scenarios/ 机械断言 + 汇总质量分 | 在规范包根目录执行 |
 
-发布策略：install、update、status、rollback、mirror、preflight、init、check 已实现（安装与更新走 GitHub，不依赖 npm 发布）；verify 在 benchmark 跑通首轮后实现。
+发布策略：install、update、status、rollback、mirror、fingerprint、preflight、init、check 已实现（安装与更新走 GitHub，不依赖 npm 发布）；verify 在 benchmark 跑通首轮后实现。
+流程图留存：从 v0.5.2 起每版必有 `docs/flow/flow-v<版本>.md` 快照（流程没变就写一行沿用），索引 `docs/flow/README.md`，`preflight` 校验版本一致与 skill 文本指纹锁。
 
 ## 15. 发布验证配置（benchmark）
 
@@ -237,3 +239,4 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | V0.9 | 新增 S-08 老迭代增量变更场景（覆盖同步核对与「本期跳过」复核）；`prd install` 兼容 SKILL.md/skill.md 两种大小写；check-list 补结构检查清单；baselines 记量规变更 | - | 2026-12-14 |
 | V1.0 | npm 打包形态对齐：技能收拢到 `skills/prd-workspace/`；修第 1 节安装目标路径笔误；第 14 节补 update/status/rollback/preflight 四个子命令 | - | 2026-12-15 |
 | V1.1 | 第 14 节 update 改为从 GitHub 仓库拉取（GitHub archive 压缩包，不依赖 npm 发布），补 `prd mirror` 行 | - | 2026-12-15 |
+| V1.2 | 第 14 节补 `prd fingerprint` 行与流程图留存说明（docs/flow 每版快照 + 指纹锁） | - | 2026-12-15 |

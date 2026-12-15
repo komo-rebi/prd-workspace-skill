@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prd-workspace 工作流程图 · 当前快照 v0.5.3</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --card: #ffffff; --line: #e3e6ec; --line-strong: #c9ced8;
+    --text: #1f2430; --muted: #6b7280; --accent: #4f46e5; --accent-soft: #eef0ff;
+    --green: #1b7f4b; --green-soft: #e8f6ee; --amber: #8a6100; --amber-soft: #fdf3d7;
+    --red: #a3261b; --red-soft: #fdecea; --gray-soft: #f1f2f5; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.65 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+  header h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .01em; }
+  header p { margin: 4px 0; color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--muted); margin: 0 6px 4px 0; }
+  .pill.accent { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  section { margin-top: 32px; }
+  h2 { font-size: 16px; margin: 0 0 14px; padding-left: 10px; border-left: 3px solid var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+  .grid { display: grid; gap: 12px; }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 820px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
+  h3 { font-size: 14px; margin: 0 0 8px; }
+  h4 { font-size: 13px; margin: 10px 0 4px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+  ul.tight { margin: 6px 0 0; padding-left: 18px; }
+  ul.tight li { margin: 2px 0; }
+  .k { color: var(--accent); font-weight: 600; }
+  code { background: var(--gray-soft); padding: 0 4px; border-radius: 4px; font-size: 12.5px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+  .node { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font-size: 13px; }
+  .node b { display: block; margin-bottom: 2px; }
+  .node small { color: var(--muted); }
+  .arw { color: var(--line-strong); font-size: 18px; padding: 0 2px; }
+  .node.warn { border-color: #e7cf8e; background: var(--amber-soft); }
+  .node.red { border-color: #e3b1ab; background: var(--red-soft); }
+  .node.ok { border-color: #b7d7c5; background: var(--green-soft); }
+  .node.new { border-color: #2e7d32; background: #e8f5e9; }
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+  .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+  .step .num { width: 26px; height: 26px; border-radius: 99px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; margin-top: 2px; }
+  .step .body { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 99px; border: 1px solid; margin-left: 6px; vertical-align: 1px; }
+  .tag.r { color: var(--green); border-color: #b7d7c5; background: var(--green-soft); }
+  .tag.c { color: var(--amber); border-color: #e7cf8e; background: var(--amber-soft); }
+  .tag.x { color: var(--red); border-color: #e3b1ab; background: var(--red-soft); }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--gray-soft); font-weight: 600; }
+  .loop { font-size: 12.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--line-strong); margin: 4px 0 0 2px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>prd-workspace 工作流程图</h1>
+  <p><span class="pill accent">当前快照 v0.5.3</span><span class="pill">2026-12-15</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 全展开版</span></p>
+  <p class="sub">细枝末节全展开：每条闸门 / 产物 / 决策分级 / 状态机 / 条款锚点。权威文本：<code>skills/prd-workspace/SKILL.md</code> + <code>defaults.md</code>；版本快照：<code>docs/flow/flow-v&lt;版本&gt;.md</code>。</p>
+</header>
+
+<section>
+  <h2>一、入口：任务快速判定（SKILL.md §0）</h2>
+  <div class="card">
+    <table>
+      <tr><th>用户说的话（示例）</th><th>任务类型</th><th>执行路径</th></tr>
+      <tr><td>「开始需求设计」「建个新需求」「新开一个迭代」</td><td>新需求</td><td>能力零 → 一 → 二 → 三（4.1）→ 编写辅助</td></tr>
+      <tr><td>「完善 PRD-2026-001」「改一下 XX 需求的规则」</td><td>老迭代完善</td><td>能力零 → 一（定位老迭代）→ 二 → 变更流程（4.2）</td></tr>
+      <tr><td>「检查一下需求目录」「结构检查」</td><td>结构检查</td><td>能力零 → 四（§7）</td></tr>
+      <tr><td>「给这份 PRD 打分」</td><td>质量评分</td><td>能力零 → 评分支持（§6.2）→ 准入 DoR（§6.3）</td></tr>
+      <tr><td>「拆切片」「画原型」「验证覆盖率」「统计覆盖率」</td><td>开发期</td><td>能力零 → 五（§8，需先完成 ⑤研发准入 建立基线）</td></tr>
+      <tr><td>意图不明</td><td>—</td><td class="warn">先问清：新建需求 / 完善已有需求 / 检查现有结构</td></tr>
+    </table>
+    <p class="sub">判定结果与依据必须记入本次会话留痕（§5.2）。</p>
+  </div>
+</section>
+
+<section>
+  <h2>二、能力零：初始化（§1，每次流程第一步）</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div class="body">检测当前项目下 <code>requirements/</code> 是否存在</div></div>
+    <div class="step"><div class="num">2</div><div class="body"><b>不存在 → 执行初始化</b>
+      <div class="flow" style="margin-top:6px">
+        <div class="node">读 <code>defaults.md</code> 第 10 节确认 8 项资产文件名</div><span class="arw">→</span>
+        <div class="node warn"><b>先询问产品名</b><small>禁止编造 / 禁止先生成后补问</small></div><span class="arw">→</span>
+        <div class="node">从 <code>templates/globals/</code> 复制 8 项 → <code>requirements/globals/</code></div><span class="arw">→</span>
+        <div class="node">生成 <code>requirements/manifest.md</code><small>产品名登记用户答复</small></div><span class="arw">→</span>
+        <div class="node">向用户汇报初始化结果（话术 §10.1）</div>
+      </div>
+    </div></div>
+    <div class="step"><div class="num">3</div><div class="body"><b>存在 → 校验齐全性</b>：对照 <code>defaults.md</code> 第 10 节逐项核对 8 项资产；缺失项转入能力二补建流程，不阻塞主任务时先记录、按分级决策处理</div></div>
+    <div class="step"><div class="num">4</div><div class="body">留痕：初始化属 <span class="tag r">R2</span>（可直接执行），在 <code>manifest.md</code> 变更记录中登记</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>三、能力一：启动与需求定位（§2）</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>需求落点三种结果</h3>
+      <ul class="tight">
+        <li><b>全新项目首次需求</b>：manifest 不存在或迭代列表为空 → 先完成能力零初始化 → 建首个迭代</li>
+        <li><b>已有产品的新需求</b>：manifest 存在且不属任何已有迭代 → 新建迭代（转 4.1）</li>
+        <li><b>老迭代完善</b>：用户指明编号或内容明确属某已有迭代 → 定位目录 → 变更流程（4.2）</li>
+      </ul>
+      <h4>判定规则</h4>
+      <ul class="tight">
+        <li>用户明确说编号 → 直接采用，不猜</li>
+        <li>没说编号 → 读 manifest 按内容匹配；唯一迭代 → 向用户确认后定位；多个/没有 → 按新迭代处理</li>
+        <li>留痕：定位结果（新迭代 / 哪个老迭代 / 等级建议）写入该迭代 <code>decisions.md</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>需求等级（L1/L2/L3，defaults 第 2 节）</h3>
+      <div class="flow">
+        <div class="node">对照默认值分级定义给建议</div><span class="arw">→</span>
+        <div class="node warn">命中 AI 强制升级规则？<br/><small>模型决策 / Agent 自主执行 / 工具调用 / 知识库 / 用户数据</small></div><span class="arw">→</span>
+        <div class="node red">命中：最低按专项评审处理，不得归 L1</div>
+      </div>
+      <p class="sub">等级存疑属 <span class="tag c">C4</span> → 问用户。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>四、能力二：公共材料检查与补建（§3）</h2>
+  <div class="card">
+    <p>时机：每次流程启动必做；编写 PRD 中发现新名词/新规则/新异常时再次触发（回填）。8 项：<code>glossary.md</code>、<code>domain-model.md</code>、<code>exception-catalog.md</code>、<code>interaction-spec.md</code>、<code>business-rules.md</code>、<code>product-background.md</code>、<code>nfr.md</code>、<code>acceptance-standards.md</code>（文件名以 defaults 第 10 节为准）。</p>
+    <div class="flow">
+      <div class="node ok">齐全且无需更新 → 跳过</div>
+      <div class="node">缺失或需更新 · 简单决策 → 对照 defaults 第 11.1 节 R1~R4</div>
+      <div class="node warn">命中 R1~R4 → 直接补建/更新 → 留痕后继续</div>
+      <div class="node warn">复杂决策 → 对照第 11.2 节 C1~C5 → 命中则停下来问用户（话术 §10.2）→ 确认后执行并留痕</div>
+      <div class="node red">铁律：R1~R4 与 C1~C5 冲突一律按复杂处理；每一次自行判断必须留痕，不留痕视为未执行</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>五、能力三：新建迭代（4.1）与老迭代变更（4.2）</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>4.1 新建迭代</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div class="body">分配编号：读 manifest 迭代列表，取下一个 <code>PRD-YYYY-NNN</code>（NNN 三位递增，YYYY 当前年份）</div></div>
+        <div class="step"><div class="num">2</div><div class="body">创建目录 <code>requirements/iterations/PRD-YYYY-NNN-需求名/</code></div></div>
+        <div class="step"><div class="num">3</div><div class="body">初始化文件：<code>templates/prd-template.md</code>→<code>prd.md</code>（带模板标识）、<code>templates/decisions-template.md</code>→<code>decisions.md</code></div></div>
+        <div class="step"><div class="num">4</div><div class="body">登记 manifest：编号 / 需求名 / 状态=编写中 / 等级 / 目录</div></div>
+        <div class="step"><div class="num">5</div><div class="body">进入编写辅助（§6.1）</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>4.2 老迭代完善（变更流程）</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div class="body">定位迭代目录，读 <code>prd.md</code> 版本号和状态</div></div>
+        <div class="step"><div class="num">2</div><div class="body">判断变更类型：对照 defaults 第 8 节变更管理规则表（记录即可 / 确认影响 / 重新评审 / 技术评估 / 专项评估+回归 / 重建版本）</div></div>
+        <div class="step"><div class="num">3</div><div class="body">执行：改 <code>prd.md</code>；版本号递增规则（非核心调整 V1.x，业务规则变化 V2.0 并重新评审）</div></div>
+        <div class="step"><div class="num">4</div><div class="body">登记：<code>prd.md</code> 第 14 节变更记录表 + <code>decisions.md</code> 留痕 + manifest 状态更新</div></div>
+        <div class="step"><div class="num">5</div><div class="body">回填检查：新名词/规则/异常走能力二</div></div>
+        <div class="step"><div class="num">6</div><div class="body"><b>同步核对（增量变更必做，留痕写「同步 N/N」）</b>
+          <ul class="tight">
+            <li>① 模块 04 范围、05 功能点　② 06 流程　③ 08 业务规则</li>
+            <li>④ 09 字段与模型　⑤ 10 交互与原型　⑥ 11 异常</li>
+            <li>⑦ 与本次增量相关的非功能项　⑧ 13 验收标准（每个新功能点至少 1 条 AC）　⑨ 14 变更记录</li>
+          </ul>
+          <div class="loop">复核本迭代 <code>decisions.md</code> 全部「本期跳过」：新功能点带来新交互模式或验收原则 → 撤销跳过并回填。<br/>基线变更联动（§8）：V2.0 重新评审后切片清单作废重拆；V1.x 受影响切片单独重拆并标注原因。</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>六、编写辅助（§6.1）· 质量评分（§6.2）· 研发准入 DoR（§6.3）</h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>§6.1 PRD 编写辅助</h3>
+      <ul class="tight">
+        <li>按 <code>prd.md</code> 模板标识 required 清单逐模块引导补全，每完成一个模块对话确认；每次写盘 ≤3~4 个模块，写完一段落一段</li>
+        <li>模块 09 领域模型：提示 DDD（实体/值对象/聚合/领域事件/限界上下文，见 <code>references/domain-driven-design.md</code>）；AI 起草必须标注「草案，需产品确认」</li>
+        <li>模块 11 AI 专项：命中强制升级规则 → 提示必填 AI 专项 8 模块</li>
+        <li>引用规范：全局资产已有的内容写「见 glossary.md #术语名」，不复制正文</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>§6.2 质量评分支持</h3>
+      <ul class="tight">
+        <li>AI 按 defaults 第 4 节维度逐项打分 + 扣分理由 → <b>评分草案</b></li>
+        <li>明确告知：「这是 AI 初评，分数由你确认」；N/A 折算（第 4 节规则）需用户核对</li>
+        <li>准入结论对照第 5 节分数线给建议；一票否决检查结果逐条列出</li>
+        <li class="warn"><b>AI 不做准入决策</b>：评分/门禁/验收一律「建议」措辞，禁止断言句，结论由人签字</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>§6.3 研发准入（DoR）支持</h3>
+      <ul class="tight">
+        <li>按 defaults 第 7 节逐项核对 → 核对结果表（完成 / 未完成 / N/A）</li>
+        <li>全部适用项完成且无一票否决 → 建议「可准入」</li>
+        <li>产品/研发确认后：<code>prd.md</code> 状态改「已发布（基线）」，登记 manifest</li>
+        <li>基线建立后才允许进入能力五（拆切片/覆盖率）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>七、能力四：结构检查（§7）</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>完整性检查</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>对照 defaults 第 10 节核对 8 项全局资产齐全性</li>
+        <li>对照 <code>manifest.md</code> 迭代列表核对各迭代目录存在性、<code>prd.md</code> / <code>decisions.md</code> 齐全</li>
+        <li>文件头模板标识与 required 清单 → 必备章节（<code>prd check</code> 自动核对）</li>
+        <li>表格结构：表尾空占位行 / 表格中间空行 / 留痕时间异常（晚于系统时间 / 未升序 / 连续 3 行以上同一时间）一律计异常</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>卫生检查 + 输出</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>扫描临时文档、过程文档（草稿、对话记录等）→ 列建议归档/删除项；<span class="tag c">C5</span> 删除必须先问用户</li>
+        <li>核对 manifest 状态与目录实际状态一致（如标已废弃但目录仍在 <code>iterations/</code>）</li>
+      </ol>
+      <p class="sub">输出：检查结果清单（正常项 / 异常项 / 建议动作）；异常项按 §5 分级决策处理。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>八、能力五：拆解 · 覆盖率验证 · issues 修复循环（§8）</h2>
+  <div class="card">
+    <p><b>触发条件</b>：⑤研发准入完成，PRD 状态 =「已发布（基线）」。基线未建立不得拆切片。<br/>
+    <b>事实源强制</b>：触发判断前必须重读文件（prd.md 状态 + 模块 07 功能点清单 + manifest 迭代状态），禁止凭会话记忆判定。</p>
+    <table>
+      <tr><th>等级（defaults 第 13 节）</th><th>处理</th></tr>
+      <tr><td>L1</td><td>不拆切片，验收标准本身就是清单</td></tr>
+      <tr><td>L2</td><td>预计功能点 &gt; 5 个才拆；≤ 5 个时用例直接写在 PRD 模块 13</td></tr>
+      <tr><td>L3</td><td>全套拆解</td></tr>
+    </table>
+  </div>
+  <div class="grid cols-3" style="margin-top:12px">
+    <div class="card">
+      <h3>拆解步骤</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>读 <code>references/atomic-slice-spec.md</code> + <code>templates/slice-template.md</code></li>
+        <li>输出切片目录清单：REQ 编号 / 片名 / P0-P1-P2 / 覆盖 AC / 一句话摘要</li>
+        <li class="warn">清单交用户确认粒度（漏拆/过拆/优先级）；<b>确认前不得生成切片文件</b>，确认动作留痕 decisions.md</li>
+        <li>逐片生成 <code>requirements/iterations/&lt;迭代&gt;/specs/REQ-NN_&lt;功能名&gt;.md</code>；业务规则引用 PRD BR 编号</li>
+        <li>核对：全部切片覆盖 AC 集合 = PRD 模块 13 全部 AC，缺 AC 即遗漏补拆</li>
+        <li>UI 类切片可交原型 agent 按片生成；PRD 标原型先行的，原型草稿随 PRD 评审</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>验证与覆盖率（子 agent 并行）</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>每个切片派一个独立验证子 agent（只查自己那片）；超 defaults 第 13 节批次大小分批，批内并行</li>
+        <li>输入：切片路径 / PRD 路径（查 BR·AC 正文）/ 实现产物位置</li>
+        <li>输出固定格式：REQ / 片名 / 优先级 / 逐条 TC Pass-Fail（Fail 附现象）/ 片结论 / 失败原因</li>
+        <li><b>单写者原则</b>：子 agent 不写 coverage.md；主 agent 收齐统一落盘，覆盖率 = Pass 片数 / 总片数；失败片可重派复核一次，结果并列记录</li>
+        <li>更新 <code>coverage.md</code>：REQ / 片名 / 优先级 / 状态 / 失败原因 / 验证时间</li>
+        <li>门禁：P0 切片必须 100% 通过；P1/P2 遗留须记原因与责任人；<b>AI 只出统计，门禁结论由人确认</b></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>问题清单与修复循环</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li><b>汇总落盘（立即执行，固定动作）</b>：全部 Fail 展开为 <code>issues.md</code> 条目（ISS-NN，模板 <code>templates/issues-template.md</code>）；九要素不得留空：来源片 / 问题描述 / 等级建议 / 裁决 / 状态 / 开始时间 / 负责人 / 前置依赖 / 验收记录</li>
+        <li>用户逐条裁决：修复 / 跳过 / 转需求变更（走 defaults 第 8 节）；裁决前不得派发修复</li>
+        <li>分级派发：小问题（单片可修、不动业务规则、不改数据结构）直接派修复；复杂问题先报修复方案确认，确认前状态保持「待处理」，禁止置「解决中」</li>
+        <li>状态机：待处理 → 解决中 → 已完成待验收 → 已完成 / 跳过；验收失败重开回待处理（保留失败记录）；即时更新 issues.md</li>
+        <li>独立验收：每批修复完派验收 agent 逐条核验；通过置已完成，失败重开；同一问题重开 2 次仍失败升级用户裁决</li>
+        <li>出口：所有问题「已完成」或「跳过」（仅用户可标记）→ 更新 coverage.md 终态 → 门禁判定；全程留痕 decisions.md</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>九、决策分级（§5.1）· 留痕（§5.2）· AI 红线（§11）</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>分级决策（唯一来源 defaults 第 11 节）</h3>
+      <ul class="tight">
+        <li><span class="tag r">R1</span> 资产新增通用内容　<span class="tag r">R2</span> 模板初始化　<span class="tag r">R3</span> 结构操作　<span class="tag r">R4</span> 描述性补全 → 可直接执行（仍须留痕）</li>
+        <li><span class="tag c">C1</span> 业务规则变更　<span class="tag c">C2</span> 领域模型调整　<span class="tag c">C3</span> 影响已有迭代基线　<span class="tag c">C4</span> 分级争议　<span class="tag c">C5</span> 删除操作 → 必须先问用户，确认后执行并留痕</li>
+      </ul>
+      <h3 style="margin-top:10px">留痕格式（迭代内写 <code>decisions.md</code>；资产改动同时写资产文件尾部变更表）</h3>
+      <table>
+        <tr><th>字段</th><th>内容</th></tr>
+        <tr><td>判断事项</td><td>AI 判断了什么（如：检查 glossary.md 是否需回填）</td></tr>
+        <tr><td>判断结果</td><td>直接执行 / 需确认 / 已确认后执行</td></tr>
+        <tr><td>引用条款</td><td>defaults 第 11 节条款编号（R1 等）</td></tr>
+        <tr><td>时间</td><td>写入时读系统时钟 <code>date '+%Y-%m-%d %H:%M'</code>，禁止估写/照抄上一行；定下来就追加，不攒批；补记写「补记」</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>AI 红线（违反任一条即停止并征求用户意见）</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>复杂决策（C1~C5）必须先问用户，确认后执行并留痕</li>
+        <li>评分确认、需求评审结论、研发准入，AI 只出草案和建议，决策由人完成</li>
+        <li>AI 生成的领域模型、业务规则必须标注「草案，需产品确认」</li>
+        <li>每次自主判断必须留痕；不留痕视为未执行</li>
+        <li>删除任何文件（C5）一律先问用户</li>
+        <li>不修改 <code>defaults.md</code> 的配置值——配置调整由用户完成</li>
+        <li>切片目录清单未经用户确认不得生成切片文件；覆盖率统计 AI 只出数据，门禁结论由人确认</li>
+      </ol>
+      <h3 style="margin-top:10px">话术总原则（§10.4）</h3>
+      <ul class="tight">
+        <li>先给结论，再列细节；每条结论标注依据（条款编号 / 文件位置）</li>
+        <li>需要用户做的事明确列清单；不确定就问，禁止编造编号/状态/内容</li>
+        <li>问询后必须等待答复；指令变更/冲突必须复述当前状态并与用户确认，禁止静默忽略或擅自回退</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>十、维护者流程：安装 · 更新 · 回滚 · 发版（bin/cli.js）</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>使用者侧（无需 npm 账号）</h3>
+      <div class="flow">
+        <div class="node"><b>安装 CLI</b><small>npm i -g .../archive/refs/heads/main.tar.gz<br/>或 npx 同地址 / npx skills add / 插件市场 / git clone</small></div><span class="arw">→</span>
+        <div class="node"><b>prd install</b><small>备份旧版到 .skill-backups/prd-workspace/时间戳 → 整目录镜像安装（剔 CHANGELOG.md，写 .version）；--target pi|claude 或 --dir</small></div>
+      </div>
+      <div class="flow">
+        <div class="node"><b>prd update</b><small>从 GitHub main 压缩包拉最新版（package.json.repository 推导）；代理失败去代理直连重试一次 → 备份 → 镜像安装</small></div><span class="arw">→</span>
+        <div class="node"><b>prd status / rollback</b><small>对比安装源 vs 目标差异 / 回滚最近一次备份</small></div>
+      </div>
+      <p class="sub">项目内：<code>prd init</code>（生成 requirements/：8 项资产 + manifest）、<code>prd check [path]</code>（结构完整性 + 模板标识 + 卫生 + 表格结构）。</p>
+    </div>
+    <div class="card">
+      <h3>维护者侧（仓库根执行）</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div class="body">改 <code>skills/prd-workspace/</code>（唯一编辑点）→ <code>prd mirror</code> 镜像到 <code>.agents/skills/prd-workspace/</code></div></div>
+        <div class="step"><div class="num">2</div><div class="body"><code>prd fingerprint</code>（新增）→ 拿当前 skill 文本指纹（sha256 前 12 位，除 CHANGELOG.md）</div></div>
+        <div class="step"><div class="num">3</div><div class="body"><b>新建</b> <code>docs/flow/flow-v&lt;新版本&gt;.md</code>（⓪ 元信息含指纹 / ① 本版增量三列 / ② 图 / ③ 细节表）→ <code>docs/flow/README.md</code> 索引顶部加行</div></div>
+        <div class="step"><div class="num">4</div><div class="body">升版本三处同步：<code>package.json</code> + <code>package-lock.json</code> + <code>skills/prd-workspace/CHANGELOG.md</code> 顶部</div></div>
+        <div class="step"><div class="num">5</div><div class="body"><code>README.md</code>「工作流程图」节标注 <code>当前流程图快照：v&lt;新版本&gt;</code> + 总图；本 HTML 改「当前快照 v&lt;新版本&gt;」并重画</div></div>
+        <div class="step"><div class="num">6</div><div class="body"><code>prd preflight</code>（强制）：文件齐全 / frontmatter / 版本一致 / 语法 / 无本机路径 / .agents 镜像一致 / 场景集 S-01~S-08 / <b>flow 索引↔CHANGELOG↔package.json↔README↔HTML↔指纹锁</b></div></div>
+        <div class="step"><div class="num">7</div><div class="body"><code>git push</code> + <code>git tag v&lt;版本&gt;</code> → 使用者 <code>prd update</code></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>十一、版本留存索引（docs/flow/README.md）</h2>
+  <div class="card">
+    <table>
+      <tr><th>版本</th><th>日期</th><th>类型</th><th>一句话增量</th></tr>
+      <tr><td>v0.5.3</td><td>2026-12-15</td><td>维护机制</td><td>流程本体无变化（沿用 v0.5.2 图）；流程图留存：docs/flow 快照 + README 流程图节 + preflight 断言 + 指纹锁 + <code>prd fingerprint</code> + HTML 全展开版</td></tr>
+      <tr><td>v0.5.2</td><td>2026-12-15</td><td>基线</td><td>流程图留存起点：任务判定 → 能力零~五 全图 + 决策分级留痕红线 + install·update·rollback·mirror·preflight</td></tr>
+    </table>
+    <p class="sub">更早版本（v0.2 ~ v0.5.1）不回填，追溯看 <code>skills/prd-workspace/CHANGELOG.md</code>。</p>
+  </div>
+</section>
+
+<footer>
+  本文件 = 当前快照 v0.5.3 的 HTML 全展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
+</footer>
+</div>
+</body>
+</html>

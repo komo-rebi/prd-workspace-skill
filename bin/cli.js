@@ -88,6 +88,18 @@ function md5(file) {
   return crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
 }
 
+// skill 文本指纹：skills/prd-workspace 下运行文本（除 CHANGELOG.md、点文件）的 sha256 前 12 位
+function skillFingerprint() {
+  const h = crypto.createHash('sha256');
+  for (const f of walkSkill(LOCAL).sort()) {
+    h.update(f + '\0' + fs.readFileSync(path.join(LOCAL, f), 'utf8').replace(/\r\n/g, '\n') + '\0');
+  }
+  return h.digest('hex').slice(0, 12);
+}
+function cmdFingerprint() {
+  log(skillFingerprint());
+}
+
 function skillVersion(dir) {
   const p = path.join(dir, 'CHANGELOG.md');
   if (!fs.existsSync(p)) return null;
@@ -329,6 +341,38 @@ function cmdPreflight() {
       const d = path.join(agentsDir, f);
       if (fs.existsSync(d) && norm(fs.readFileSync(path.join(LOCAL, f), 'utf8')) !== norm(fs.readFileSync(d, 'utf8'))) {
         bad.push(`镜像 .agents 内容漂移 ${f}（改完跑 node bin/cli.js mirror 同步）`);
+      }
+    }
+  }
+
+  // 流程图留存断言（docs/flow：每版必备快照，起点 = 索引表最小版本，之前的不回填）
+  const flowDir = path.join(pkgRoot, 'docs', 'flow');
+  const flowIndex = path.join(flowDir, 'README.md');
+  if (!fs.existsSync(flowIndex)) bad.push('缺 docs/flow/README.md（流程图版本索引）');
+  else {
+    const idxSrc = fs.readFileSync(flowIndex, 'utf8');
+    const idxVersions = [...idxSrc.matchAll(/^\|\s*\[?(v[\d.]+)/gm)].map((m) => m[1].replace(/^v/, ''));
+    if (!idxVersions.length) bad.push('docs/flow/README.md 索引表里没有版本行');
+    else {
+      const topV = clVer;
+      const chV = [...fs.readFileSync(CHANGELOG, 'utf8').matchAll(/^## (v[\d.]+)/gm)].map((m) => m[1].replace(/^v/, ''));
+      const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i += 1) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+      for (const v of idxVersions) if (!chV.includes(v)) bad.push(`docs/flow 索引含 CHANGELOG 不存在的版本 v${v}`);
+      const base = idxVersions.slice().sort(cmp)[0];
+      for (const v of chV) if (cmp(v, base) >= 0 && !idxVersions.includes(v)) bad.push(`CHANGELOG 版本 v${v} 缺流程图快照（docs/flow/README.md 索引加一行 + 建 docs/flow/flow-v${v}.md）`);
+      for (const v of idxVersions) if (!fs.existsSync(path.join(flowDir, `flow-v${v}.md`))) bad.push(`缺流程图快照文件 docs/flow/flow-v${v}.md`);
+      if (idxVersions[0] !== topV) bad.push(`docs/flow 索引第一行是 v${idxVersions[0]}，不是最新版本 v${topV}`);
+      const rd = fs.readFileSync(path.join(pkgRoot, 'README.md'), 'utf8');
+      if (!rd.includes(`当前流程图快照：v${topV}`)) bad.push(`README.md 流程图版本标注不是「当前流程图快照：v${topV}」（与 CHANGELOG 顶部同步改）`);
+      const htmlPath = path.join(flowDir, 'flow-current.html');
+      if (!fs.existsSync(htmlPath)) bad.push('缺 docs/flow/flow-current.html（HTML 增强版流程图）');
+      else if (!fs.readFileSync(htmlPath, 'utf8').includes(`当前快照 v${topV}`)) bad.push(`docs/flow/flow-current.html 未更新到「当前快照 v${topV}」（HTML 版标题/胶囊与 CHANGELOG 顶部同步改）`);
+      const fp = skillFingerprint();
+      const topFlow = path.join(flowDir, `flow-v${topV}.md`);
+      if (fs.existsSync(topFlow)) {
+        const m = fs.readFileSync(topFlow, 'utf8').match(/skill\s*文本指纹[^|]*\|\s*([0-9a-f]{12})\s*\|/);
+        if (!m) bad.push(`最新快照 docs/flow/flow-v${topV}.md 元信息表缺「skill 文本指纹」行（当前指纹 ${fp}）`);
+        else if (m[1] !== fp) bad.push(`skill 文本已变更（当前指纹 ${fp}），但最新版本 v${topV} 快照记的是 ${m[1]}：改了 skill 没升版或没写新快照 → 升版 → 新建 flow-v<新版本>.md（元信息表填当前指纹 ${fp}）+ 索引顶部加行 + README/HTML 标注同步 → mirror → preflight`);
       }
     }
   }
@@ -600,7 +644,8 @@ function cmdHelp() {
 
 开发与发版：
   prd mirror                  镜像 skills/prd-workspace/ → 仓库内 .agents/（发版第一步）
-  prd preflight               推送前静态自检
+  prd fingerprint             打印当前 skill 文本指纹（写新快照元信息表要填这个值）
+  prd preflight               推送前静态自检（含流程图留存/指纹锁断言）
   prd help                    显示本帮助
 
 一次性安装（从 GitHub 压缩包，不依赖 npm 发布）：
@@ -618,6 +663,7 @@ const cmd = argv[0];
 switch (cmd) {
   case 'install': cmdInstall(argv.slice(1)); break;
   case 'mirror': cmdMirror(); break;
+  case 'fingerprint': cmdFingerprint(); break;
   case 'update': cmdUpdate(argv.slice(1)); break;
   case 'status': cmdStatus(argv.slice(1)); break;
   case 'rollback': cmdRollback(argv.slice(1)); break;

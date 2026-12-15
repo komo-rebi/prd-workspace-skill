@@ -4,6 +4,12 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.3（2026-12-15）
+- **建立工作流程图版本留存（`docs/flow/`）**：自 v0.5.2 起每版一份 `flow-v<版本>.md` 快照（基线 v0.5.2：主干总图 + 能力零/二/三/四/五细节图 + 决策留痕红线 + 安装更新维护流程 + 细节表），流程没变就写一行沿用；索引 `docs/flow/README.md`（最新在上），HTML 全展开版 `docs/flow/flow-current.html`
+- **README 新增「工作流程图」节**：Mermaid 主干总图 + 「当前流程图快照：v<版本>」标注 + 索引/HTML 入口 + 发版规则
+- **preflight 增加流程图留存断言 + skill 文本指纹锁**：索引↔CHANGELOG↔package.json↔README↔HTML 版本一致；基线段起每版必有索引行与快照文件；最新快照元信息里的「skill 文本指纹」必须等于磁盘指纹（改了 skill 不升版/不写快照直接失败）；新增 `prd fingerprint` 子命令
+- 发版流程：改 skill → `prd mirror` → `prd fingerprint` → 新建 `docs/flow/flow-v<新版本>.md`（填指纹）→ 索引顶部加行 → 升版本（package.json + package-lock + CHANGELOG）→ README/HTML 标注同步 → `prd preflight`
+
 ## v0.5.2（2026-12-15）
 - **更新源改为 GitHub 仓库 main 分支压缩包**（`https://github.com/<owner>/<repo>/archive/refs/heads/main.tar.gz`）：不依赖本机 git/ssh，带代理环境也能拉；`github:owner/repo` 简写在本机曾退回 ssh 导致 Permission denied
 - README 快速开始以「`npm i -g <tarball 地址>` 全局装 prd CLI → `prd install` / `prd update`」为首选通道（无需 npm 账号）
