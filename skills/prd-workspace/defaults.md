@@ -199,15 +199,16 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | 子命令 | 功能 | 数据目录参数 |
 | --- | --- | --- |
 | `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill（SKILL.md + defaults.md + templates/ + references/，剔除 CHANGELOG.md） | - |
-| `prd update [--target ...] [--spec <包@版本>]` | 从 npm 拉最新版并安装（等价 `npx prd-workspace-my@latest install`） | - |
+| `prd update [--target ...] [--spec <来源>]` | 从 GitHub 仓库拉最新版并安装（默认 `github:komo-rebi/prd-workspace-skill`；等价 `npx github:komo-rebi/prd-workspace-skill install`） | - |
 | `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | - |
 | `prd rollback [--target ...]` | 目标回滚到最近一次备份 | - |
-| `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无本机个人路径） | 在规范包根目录执行 |
+| `prd mirror` | 镜像 `skills/prd-workspace/` → 仓库内 `.agents/skills/prd-workspace/` | 在规范包根目录执行 |
+| `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无本机个人路径、镜像一致） | 在规范包根目录执行 |
 | `prd init` | 在当前项目生成 requirements/：8 项全局资产模板 + manifest.md | 默认当前目录，支持 `-p <路径>` |
 | `prd check [path]` | 结构完整性 + 模板标识核对 + 卫生检查（临时/过程文档扫描）+ 表格结构检查（未来时间、留痕时间未升序、连续 3 行以上同一时间、表尾空占位行、表格中间空行） | 默认当前目录的 requirements/ |
 | `prd verify`（后置） | 发布验证自动化：跑 scenarios/ 机械断言 + 汇总质量分 | 在规范包根目录执行 |
 
-发布策略：install、update、status、rollback、preflight、init、check 随 npm 包发布即实现；verify 在 benchmark 跑通首轮后实现。
+发布策略：install、update、status、rollback、mirror、preflight、init、check 已实现（安装与更新走 GitHub，不依赖 npm 发布）；verify 在 benchmark 跑通首轮后实现。
 
 ## 15. 发布验证配置（benchmark）
 
@@ -235,3 +236,4 @@ AI 每次自行判断必须留痕（事项 / 结果 / 引用条款 / 时间）�
 | V0.8 | 留痕时间改为写入时读系统时钟、不攒批（第 11.3 节）；`prd check` 实现并增加表格结构检查（第 14 节）；模板删空占位行 | scenarios/runs/V0.1/ | 2026-12-14 |
 | V0.9 | 新增 S-08 老迭代增量变更场景（覆盖同步核对与「本期跳过」复核）；`prd install` 兼容 SKILL.md/skill.md 两种大小写；check-list 补结构检查清单；baselines 记量规变更 | - | 2026-12-14 |
 | V1.0 | npm 打包形态对齐：技能收拢到 `skills/prd-workspace/`；修第 1 节安装目标路径笔误；第 14 节补 update/status/rollback/preflight 四个子命令 | - | 2026-12-15 |
+| V1.1 | 第 14 节 update 改为从 GitHub 仓库拉取（默认 `github:komo-rebi/prd-workspace-skill`，不依赖 npm 发布），补 `prd mirror` 行 | - | 2026-12-15 |

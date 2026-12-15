@@ -2,7 +2,12 @@
 
 > 唯一编辑点：`skills/prd-workspace/`（本目录）
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
-> 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js preflight` → 改版本号（package.json + 本文件顶部）→ `npm publish` → 推送 GitHub → 使用者 `prd update`
+> 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
+
+## v0.5.1（2026-12-15）
+- **更新源改为 GitHub 仓库**：`prd update` 默认从 `package.json.repository` 推导 `github:komo-rebi/prd-workspace-skill`，不再依赖 npm 发布（`--spec` 仍可换源）；代理环境拉取失败时自动去掉代理变量直连重试一次；临时包目录查找放宽为任意含 `skills/prd-workspace/` 的包
+- **package.json 补 repository / homepage / bugs**（供 update 推导与 GitHub 链接）
+- 安装通道文档改以 GitHub 为主：`npx github:komo-rebi/prd-workspace-skill install`、`npx skills add komo-rebi/prd-workspace-skill`、Claude 插件市场、git clone
 
 ## v0.5.0（2026-12-15）
 - **npm 打包结构对齐可发布形态**：skill 本体收拢到 `skills/prd-workspace/`（唯一编辑点，自包含）；包内 `files` 只带 `bin/`、`skills/prd-workspace/`、`README.md`、`LICENSE`

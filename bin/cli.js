@@ -3,10 +3,11 @@
  * prd-workspace CLI（bin/cli.js）
  *
  * install:   备份目标旧版 → 把 skills/prd-workspace/ 镜像安装到 agent 技能目录（默认 pi）
- * update:    从 npm 拉最新版并安装（npx 等价物：npx prd-workspace-my@latest install）
+ * update:    从 GitHub 仓库拉最新版并安装（先备份；--spec 可换源）
  * status:    对比安装源与目标，列出差异文件
  * rollback:  回滚目标到最近一次备份
- * preflight: 推送/发包前静态自检（文件齐全、frontmatter、版本一致、无个人路径、语法）
+ * mirror:    把 skills/prd-workspace/ 镜像到仓库内 .agents/
+ * preflight: 推送前静态自检（文件齐全、frontmatter、版本一致、语法、无个人路径、镜像一致）
  * init:      在项目内初始化 requirements/ 数据目录（8 项全局资产 + manifest.md）
  * check:     结构检查（完整性 + 模板标识 + 卫生 + 表格结构）
  */
@@ -158,24 +159,20 @@ function cmdMirror() {
 
 function cmdUpdate(argv) {
   const { dst, name } = resolveTarget(argv);
-  const spec = readArg(argv, '--spec') || `${pkgJson.name}@latest`;
+  const spec = readArg(argv, '--spec') || repoSpec();
   const current = fs.existsSync(path.join(dst, 'SKILL.md'))
     ? (readInstalledVersion(dst) || '未知')
     : '未安装';
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prd-update-'));
-  log(`正在从 npm 拉取：${spec} ...`);
-  const npmArgs = ["install", "--prefix", tmp, spec, "--no-save", "--no-package-lock", "--no-audit", "--no-fund", "--loglevel=error"];
-  const r = process.platform === "win32"
-    ? spawnSync(["npm", ...npmArgs.map((a) => `"${a.replace(/"/g, "")}"`)].join(" "), { stdio: "inherit", shell: true })
-    : spawnSync("npm", npmArgs, { stdio: "inherit" });
-  if (r.status !== 0) {
+  log(`正在拉取：${spec} ...`);
+  if (!npmInstallSpec(tmp, spec)) {
     rmDir(tmp);
-    die(`${spec} 拉取失败（检查网络、包名或版本号）`);
+    die(`${spec} 拉取失败（检查网络、仓库名或版本号）`);
   }
 
-  const srcDir = path.join(tmp, 'node_modules', pkgJson.name, 'skills', 'prd-workspace');
-  if (!fs.existsSync(srcDir)) {
+  const srcDir = findPkgSkillDir(tmp);
+  if (!srcDir) {
     rmDir(tmp);
     die(`包内缺 skills/prd-workspace/：${spec}`);
   }
@@ -183,6 +180,40 @@ function cmdUpdate(argv) {
   log(`当前版本：${current} → 目标版本：${nextVer}`);
   mirrorInstall(srcDir, dst, name, nextVer);
   rmDir(tmp);
+}
+
+// 更新源：默认从 package.json 的 repository 推导 GitHub 仓（无需 npm 发布）
+function repoSpec() {
+  const u = (pkgJson.repository && (pkgJson.repository.url || pkgJson.repository)) || '';
+  const m = /github\.com[:/]([^/]+)\/([^/.]+?)(?:\.git)?\/?$/.exec(String(u));
+  return m ? `github:${m[1]}/${m[2]}` : `${pkgJson.name}@latest`;
+}
+
+// 用 npm 拉取并放到临时 prefix；若走代理失败，则去掉代理环境变量直连重试一次
+function npmInstallSpec(tmp, spec) {
+  const npmArgs = ['install', '--prefix', tmp, spec, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', '--loglevel=error'];
+  const run = (env) => process.platform === 'win32'
+    ? spawnSync(['npm', ...npmArgs.map((a) => `"${a.replace(/"/g, '')}"`)].join(' '), { stdio: 'inherit', shell: true, env })
+    : spawnSync('npm', npmArgs, { stdio: 'inherit', env });
+  if (run(process.env).status === 0) return true;
+  const proxyKeys = ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'];
+  if (!proxyKeys.some((k) => process.env[k])) return false;
+  log('代理环境下拉取失败，去掉代理变量直连重试 ...');
+  const env = { ...process.env };
+  for (const k of proxyKeys) delete env[k];
+  return run(env).status === 0;
+}
+
+// 在临时 node_modules 里找出含 skills/prd-workspace 的包目录
+function findPkgSkillDir(tmp) {
+  const nm = path.join(tmp, 'node_modules');
+  if (!fs.existsSync(nm)) return null;
+  for (const d of fs.readdirSync(nm, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const cand = path.join(nm, d.name, 'skills', 'prd-workspace');
+    if (fs.existsSync(cand)) return cand;
+  }
+  return null;
 }
 
 function readInstalledVersion(dst) {
@@ -559,7 +590,7 @@ function cmdHelp() {
 
 安装与更新：
   prd install [--target pi|claude] [--dir <目录>]   备份旧版 → 镜像安装（默认 pi）
-  prd update  [--target pi|claude] [--dir <目录>]   从 npm 拉最新版并安装
+  prd update  [--target pi|claude] [--dir <目录>]   从 GitHub 仓库拉最新版并安装（先备份）
   prd status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异
   prd rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份
 
@@ -569,11 +600,13 @@ function cmdHelp() {
 
 开发与发版：
   prd mirror                  镜像 skills/prd-workspace/ → 仓库内 .agents/（发版第一步）
-  prd preflight               推送/发包前静态自检
+  prd preflight               推送前静态自检
   prd help                    显示本帮助
 
-npx 一次性用法（发布后）：npx prd-workspace-my install
-更新：prd update  或  npx prd-workspace-my@latest install`);
+一次性安装（不依赖 npm 发布）：
+  npx github:komo-rebi/prd-workspace-skill install [--target pi|claude]
+  npx skills add komo-rebi/prd-workspace-skill
+更新：重新执行上面任意一条，或已装好后跑 prd update / prd rollback`);
 }
 
 /* ---------- 入口 ---------- */

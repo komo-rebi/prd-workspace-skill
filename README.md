@@ -26,18 +26,20 @@
 
 ## 二、快速开始
 
-### 2.1 安装 skill（多条通道任选）
+安装通道不需要 npm 账号：全部走 GitHub 公开仓库，`npx` 直接可用。
 
-**① npm / npx（一条命令装到 agent 技能目录）**
+### 2.1 安装 skill（走 GitHub，不需要 npm 账号）
+
+> 本包未发布到 npm 注册表：所有通道都从 GitHub 公开仓库 `komo-rebi/prd-workspace-skill` 拉取，npx 直接可用。
+
+**① npx github（一条命令装到 agent 技能目录）**
 
 ```bash
-npx prd-workspace-my install                  # 装到 pi：~/.pi/agent/skills/prd-workspace/
-npx prd-workspace-my install --target claude  # 装到 Claude Code：~/.claude/skills/prd-workspace/
+npx github:komo-rebi/prd-workspace-skill install                  # 装到 pi：~/.pi/agent/skills/prd-workspace/
+npx github:komo-rebi/prd-workspace-skill install --target claude  # 装到 Claude Code：~/.claude/skills/prd-workspace/
 ```
 
-也可以全局安装后直接用 `prd` 命令：`npm i -g prd-workspace-my`。
-
-**② npx skills（自动识别已装的 agent）**
+**② npx skills（自动识别已装的 agent，同时生成仓库内 .agents 镜像）**
 
 ```bash
 npx skills add komo-rebi/prd-workspace-skill
@@ -56,30 +58,33 @@ cp -r prd-workspace-skill/skills/prd-workspace ~/.pi/agent/skills/prd-workspace
 
 ### 2.2 后期更新与回滚
 
+装好 skill 后（技能目录里已有 `prd` CLI），在任意目录执行：
+
 ```bash
-prd update                                   # 从 npm 拉最新版并安装（先备份旧版）
-# 或：npx prd-workspace-my@latest install
-prd status                                   # 看安装源 vs 本机目标差异
-prd rollback                                 # 不满意回滚到最近一次备份
+prd update       # 从 GitHub 仓库拉最新版并安装（先备份旧版到同级 .skill-backups/）
+prd status       # 看安装源 vs 本机目标差异
+prd rollback     # 不满意回滚到最近一次备份
 ```
+
+没有 `prd` 命令时，直接重跑 2.1 的 ① 或 ② 也是更新（`npx github:komo-rebi/prd-workspace-skill install`）。
 
 ### 2.3 在项目里初始化需求数据目录
 
 ```bash
 cd 你的项目
-npx prd-workspace-my init                    # 或全局装后：prd init
+npx github:komo-rebi/prd-workspace-skill init   # 或装好后：prd init
 ```
 
 ### CLI 命令
 
 | 命令 | 作用 | 发布状态 |
 | --- | --- | --- |
-| `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill | 随包发布 |
-| `prd update [--target ...] [--spec <包@版本>]` | 从 npm 拉最新版并安装 | 随包发布 |
-| `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | 随包发布 |
-| `prd rollback [--target ...]` | 回滚目标到最近一次备份 | 随包发布 |
-| `prd init [-p <路径>]` | 在当前项目生成 `requirements/` 数据目录（8 项全局资产 + manifest） | 随包发布 |
-| `prd check [path]` | 结构完整性 + 模板标识 + 卫生检查 + 表格结构检查（对应能力四） | 随包发布 |
+| `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill | 随仓库发布 |
+| `prd update [--target ...] [--spec <来源>]` | 从 GitHub 拉最新版并安装（默认 `github:komo-rebi/prd-workspace-skill`） | 随仓库发布 |
+| `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | 随仓库发布 |
+| `prd rollback [--target ...]` | 回滚目标到最近一次备份 | 随仓库发布 |
+| `prd init [-p <路径>]` | 在当前项目生成 `requirements/` 数据目录（8 项全局资产 + manifest） | 随仓库发布 |
+| `prd check [path]` | 结构完整性 + 模板标识 + 卫生检查 + 表格结构检查（对应能力四） | 随仓库发布 |
 | `prd mirror` | 镜像 `skills/prd-workspace/` → `.agents/skills/prd-workspace/`（发版第一步） | 维护者用 |
 | `prd preflight` | 发版前自检（文件齐全、frontmatter、版本一致、语法、无个人路径、镜像一致） | 维护者用 |
 
@@ -434,8 +439,8 @@ check 子命令已实现（V0.8），前两项此前由人工清单跑，现已�
 ### 规范包（本仓库，发布到 GitHub）
 
 ```
-PRD-workspace-my/                        # 仓库根（npm 包 prd-workspace-my）
-├── package.json                         # npm 包定义（bin: prd；files 只带 bin/ + skills/ + README + LICENSE）
+PRD-workspace-my/                        # 仓库根（GitHub: komo-rebi/prd-workspace-skill）
+├── package.json                         # 包定义（bin: prd；repository 指向 GitHub，供 prd update 推导更新源）
 ├── package-lock.json
 ├── bin/
 │   └── cli.js                           # CLI：install / update / status / rollback / mirror / preflight / init / check
@@ -459,6 +464,8 @@ PRD-workspace-my/                        # 仓库根（npm 包 prd-workspace-my�
 │           └── release-check.md         # 发布验证流程（benchmark）
 ├── scenarios/                           # benchmark 场景集 S-01~S-08（维护者用，不随包发布）
 ├── baselines.md                         # benchmark 基线记录（不随包发布）
+├── .agents/skills/prd-workspace/        # npx skills add 的仓库内镜像（prd mirror 同步，preflight 校验）
+├── skills-lock.json                     # npx skills 安装锁
 ├── .claude-plugin/marketplace.json      # Claude Code 插件市场清单
 ├── .gitattributes / .gitignore
 ├── LICENSE                              # MIT
@@ -476,11 +483,10 @@ node bin/cli.js preflight       # 推送/发包前自检（文件齐全、版本
 node bin/cli.js install         # 同步到本机 pi 技能目录（先备份旧版）
 node bin/cli.js status          # 查看安装源与目标差异
 node bin/cli.js rollback        # 回滚到最近一次备份
-npm publish                     # 发版（首次需 npm login）
-git push                        # 推 GitHub
+git push                        # 推送 GitHub（使用者 prd update 即拿到新版）
 ```
 
-版本号两处同步：`package.json`、`skills/prd-workspace/CHANGELOG.md` 顶部（`package-lock.json` 一起改），`preflight` 会校验一致。
+版本号三处同步：`package.json`、`package-lock.json`、`skills/prd-workspace/CHANGELOG.md` 顶部，`preflight` 会校验一致。
 
 
 ### 运行数据（使用者项目内，流程初始化生成）
