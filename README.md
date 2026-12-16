@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.5**（本版新增「原型覆盖核对」：模块 10 交互实体清单 + 评分/DoR/`prd check` 覆盖检查，见 [`docs/flow/flow-v0.5.5.md`](docs/flow/flow-v0.5.5.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
+**当前流程图快照：v0.5.6**（本版把「低保真原型」嵌进主流程：新增能力六编写期原型节点 + 判定表拆分 + 评分/DoR 挂前置门禁，见 [`docs/flow/flow-v0.5.6.md`](docs/flow/flow-v0.5.6.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
