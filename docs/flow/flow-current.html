@@ -19,7 +19,7 @@
   header p { margin: 4px 0; color: var(--muted); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--muted); margin: 0 6px 4px 0; }
   .pill.accent { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  section { margin-top: 32px; }
+  section { margin-top: 24px; }
   h2 { font-size: 16px; margin: 0 0 14px; padding-left: 10px; border-left: 3px solid var(--accent); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
   .grid { display: grid; gap: 12px; }
@@ -54,6 +54,21 @@
   th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
   th { background: var(--gray-soft); font-weight: 600; }
   .loop { font-size: 12.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--line-strong); margin: 4px 0 0 2px; }
+  details.sec { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  details.sec > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 10px; user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: "▸"; color: var(--accent); font-size: 13px; transition: transform .15s; flex: none; }
+  details.sec[open] > summary::before { transform: rotate(90deg); }
+  details.sec > summary h2 { border-left: 0; padding-left: 0; margin: 0; font-size: 14.5px; }
+  details.sec > summary .hint { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 400; }
+  details.sec[open] > summary { border-bottom: 1px solid var(--line); }
+  details.sec .inner { padding: 14px 16px; }
+  details.sec .inner > section { margin-top: 0; }
+  details.sec details { margin: 10px 0; }
+  details.sec details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  nav.toc { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav.toc a { text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
   footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
 </head>
@@ -61,12 +76,22 @@
 <div class="wrap">
 <header>
   <h1>prd-workspace 工作流程图</h1>
-  <p><span class="pill accent">当前快照 v0.5.3</span><span class="pill">2026-12-15</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 全展开版</span></p>
+  <p><span class="pill accent">当前快照 v0.5.3</span><span class="pill">2026-12-15</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 按需展开版</span></p>
   <p class="sub">细枝末节全展开：每条闸门 / 产物 / 决策分级 / 状态机 / 条款锚点。权威文本：<code>skills/prd-workspace/SKILL.md</code> + <code>defaults.md</code>；版本快照：<code>docs/flow/flow-v&lt;版本&gt;.md</code>。</p>
 </header>
 
-<section>
-  <h2>一、入口：任务快速判定（SKILL.md §0）</h2>
+<details class="sec" id="overview" open><summary><h2>一页速览（目录）</h2><span class="hint">总览</span></summary><div class="inner">
+  <div class="card">
+    <p style="margin:0">一条主线：<b>任务快速判定 §0</b> → <b>能力零 初始化 §1</b> → <b>能力一 定位 §2</b> + <b>能力二 公共材料 §3</b> → <b>能力三 新建/变更 §4</b> → <b>编写 §6.1 · 评分 §6.2 · 准入 DoR §6.3</b> → <b>能力五 拆解·验证·修复循环 §8</b>。</p>
+    <p class="sub" style="margin-top:6px">贯穿全程：决策分级 §5（R1~R4 直接执行 / C1~C5 先问用户）、留痕 §5.2、§11 七条 AI 红线。<b>以下是目录：点击展开任意一块看细节，不展开不影响阅读。</b></p>
+  </div>
+  <nav class="toc">
+    <a href="#s1">一、任务快速判定</a><a href="#s2">二、能力零 初始化</a><a href="#s3">三、能力一 定位</a><a href="#s4">四、能力二 公共材料</a><a href="#s5">五、能力三 新建/变更</a><a href="#s6">六、编写·评分·准入</a><a href="#s7">七、能力四 结构检查</a><a href="#s8">八、能力五 拆解·验证·修复</a><a href="#s9">九、分级·留痕·红线</a><a href="#s10">十、安装/更新/发版</a><a href="#s11">十一、版本留存索引</a>
+  </nav>
+</div></details>
+
+
+<details class="sec" id="s1"><summary><h2>一、入口：任务快速判定（SKILL.md §0）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="card">
     <table>
       <tr><th>用户说的话（示例）</th><th>任务类型</th><th>执行路径</th></tr>
@@ -79,10 +104,9 @@
     </table>
     <p class="sub">判定结果与依据必须记入本次会话留痕（§5.2）。</p>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>二、能力零：初始化（§1，每次流程第一步）</h2>
+<details class="sec" id="s2"><summary><h2>二、能力零：初始化（§1，每次流程第一步）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="steps">
     <div class="step"><div class="num">1</div><div class="body">检测当前项目下 <code>requirements/</code> 是否存在</div></div>
     <div class="step"><div class="num">2</div><div class="body"><b>不存在 → 执行初始化</b>
@@ -97,10 +121,9 @@
     <div class="step"><div class="num">3</div><div class="body"><b>存在 → 校验齐全性</b>：对照 <code>defaults.md</code> 第 10 节逐项核对 8 项资产；缺失项转入能力二补建流程，不阻塞主任务时先记录、按分级决策处理</div></div>
     <div class="step"><div class="num">4</div><div class="body">留痕：初始化属 <span class="tag r">R2</span>（可直接执行），在 <code>manifest.md</code> 变更记录中登记</div></div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>三、能力一：启动与需求定位（§2）</h2>
+<details class="sec" id="s3"><summary><h2>三、能力一：启动与需求定位（§2）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-2">
     <div class="card">
       <h3>需求落点三种结果</h3>
@@ -126,10 +149,9 @@
       <p class="sub">等级存疑属 <span class="tag c">C4</span> → 问用户。</p>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>四、能力二：公共材料检查与补建（§3）</h2>
+<details class="sec" id="s4"><summary><h2>四、能力二：公共材料检查与补建（§3）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="card">
     <p>时机：每次流程启动必做；编写 PRD 中发现新名词/新规则/新异常时再次触发（回填）。8 项：<code>glossary.md</code>、<code>domain-model.md</code>、<code>exception-catalog.md</code>、<code>interaction-spec.md</code>、<code>business-rules.md</code>、<code>product-background.md</code>、<code>nfr.md</code>、<code>acceptance-standards.md</code>（文件名以 defaults 第 10 节为准）。</p>
     <div class="flow">
@@ -140,10 +162,9 @@
       <div class="node red">铁律：R1~R4 与 C1~C5 冲突一律按复杂处理；每一次自行判断必须留痕，不留痕视为未执行</div>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>五、能力三：新建迭代（4.1）与老迭代变更（4.2）</h2>
+<details class="sec" id="s5"><summary><h2>五、能力三：新建迭代（4.1）与老迭代变更（4.2）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-2">
     <div class="card">
       <h3>4.1 新建迭代</h3>
@@ -174,10 +195,9 @@
       </div>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>六、编写辅助（§6.1）· 质量评分（§6.2）· 研发准入 DoR（§6.3）</h2>
+<details class="sec" id="s6"><summary><h2>六、编写辅助（§6.1）· 质量评分（§6.2）· 研发准入 DoR（§6.3）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-3">
     <div class="card">
       <h3>§6.1 PRD 编写辅助</h3>
@@ -207,10 +227,9 @@
       </ul>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>七、能力四：结构检查（§7）</h2>
+<details class="sec" id="s7"><summary><h2>七、能力四：结构检查（§7）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-2">
     <div class="card">
       <h3>完整性检查</h3>
@@ -230,10 +249,9 @@
       <p class="sub">输出：检查结果清单（正常项 / 异常项 / 建议动作）；异常项按 §5 分级决策处理。</p>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>八、能力五：拆解 · 覆盖率验证 · issues 修复循环（§8）</h2>
+<details class="sec" id="s8"><summary><h2>八、能力五：拆解 · 覆盖率验证 · issues 修复循环（§8）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="card">
     <p><b>触发条件</b>：⑤研发准入完成，PRD 状态 =「已发布（基线）」。基线未建立不得拆切片。<br/>
     <b>事实源强制</b>：触发判断前必须重读文件（prd.md 状态 + 模块 07 功能点清单 + manifest 迭代状态），禁止凭会话记忆判定。</p>
@@ -279,10 +297,9 @@
       </ol>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>九、决策分级（§5.1）· 留痕（§5.2）· AI 红线（§11）</h2>
+<details class="sec" id="s9"><summary><h2>九、决策分级（§5.1）· 留痕（§5.2）· AI 红线（§11）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-2">
     <div class="card">
       <h3>分级决策（唯一来源 defaults 第 11 节）</h3>
@@ -318,10 +335,9 @@
       </ul>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>十、维护者流程：安装 · 更新 · 回滚 · 发版（bin/cli.js）</h2>
+<details class="sec" id="s10"><summary><h2>十、维护者流程：安装 · 更新 · 回滚 · 发版（bin/cli.js）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="grid cols-2">
     <div class="card">
       <h3>使用者侧（无需 npm 账号）</h3>
@@ -348,10 +364,9 @@
       </div>
     </div>
   </div>
-</section>
+</div></details>
 
-<section>
-  <h2>十一、版本留存索引（docs/flow/README.md）</h2>
+<details class="sec" id="s11"><summary><h2>十一、版本留存索引（docs/flow/README.md）</h2><span class="hint">点击展开</span></summary><div class="inner">
   <div class="card">
     <table>
       <tr><th>版本</th><th>日期</th><th>类型</th><th>一句话增量</th></tr>
@@ -360,10 +375,10 @@
     </table>
     <p class="sub">更早版本（v0.2 ~ v0.5.1）不回填，追溯看 <code>skills/prd-workspace/CHANGELOG.md</code>。</p>
   </div>
-</section>
+</div></details>
 
 <footer>
-  本文件 = 当前快照 v0.5.3 的 HTML 全展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
+  本文件 = 当前快照 v0.5.3 的 HTML 按需展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
 </footer>
 </div>
 </body>

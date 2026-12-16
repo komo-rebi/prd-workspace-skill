@@ -8,6 +8,9 @@
 
 **当前流程图快照：v0.5.3**（流程本体同 v0.5.2，全图见 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)；v0.5.3 增量为流程图版本留存机制，见 [`docs/flow/flow-v0.5.3.md`](docs/flow/flow-v0.5.3.md)）
 
+<details>
+<summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
+
 ```mermaid
 flowchart TD
   IN(["用户触发：开始需求设计 / 建新需求 / 完善 PRD / 检查结构 / 打分 / 拆切片"])
@@ -48,10 +51,17 @@ flowchart TD
   TR["全程贯穿 §5：决策分级 R1~R4 直接执行 / C1~C5 先问用户；<br/>留痕 decisions.md + 资产变更表，时间读系统时钟；§11 七条 AI 红线"]
 ```
 
+</details>
+
 - 细枝末节版（每块闸门 / 产物 / 条款锚点 + 本版增量）：[`docs/flow/`](docs/flow/README.md)（索引：版本 / 日期 / 类型 / 一句话增量 / 快照）
-- 可视化增强版（HTML，自包含可打印，全展开）：[`docs/flow/flow-current.html`](docs/flow/flow-current.html)
+- 可视化增强版（HTML，自包含可打印，按需点击展开）：[`docs/flow/flow-current.html`](docs/flow/flow-current.html)
+
+<details>
+<summary>发版规则（维护者看：每个版本怎么留痕 / preflight 断言什么）</summary>
 
 发版规则：**每个版本必有一份 `docs/flow/flow-v<版本>.md` 快照**（流程没变就写一行沿用），索引顶部加一行；`prd preflight` 断言：索引↔CHANGELOG↔package.json↔README 版本一致；基线 v0.5.2 起每版必有索引行与快照文件；HTML 含「当前快照 v<最新版本>」；**skill 文本指纹锁**（最新快照元信息记 `skill 文本指纹`，磁盘指纹≠记录 → 改了 skill 没升版/没写快照直接失败，当前值跑 `prd fingerprint`）；`git tag v<版本>` 留存。历史起点 = v0.5.2（更早不回填）。
+
+</details>
 
 ## 一、这是什么
 
