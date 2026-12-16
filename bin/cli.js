@@ -557,24 +557,63 @@ function checkPrototypeCoverage(file, lines, issues) {
   for (let i = start; i < lines.length; i++) {
     if (/^##\s/.test(lines[i])) { end = i; break; }
   }
-  const ENT = /^###\s*(页面|弹窗|弹层|抽屉|浮层)\s*(P-\d+)\s*/;
+  const ENT = /^###\s*(页面|弹窗|弹层|浮层|抽屉|提示层|轻提示|气泡|悬浮卡片)\s*(P-\d+)\s*/;
+  const subHeads = [];
+  for (let i = start; i < end; i++) if (/^###\s/.test(lines[i])) subHeads.push(i);
   const heads = [];
-  for (let i = start; i < end; i++) {
+  for (const i of subHeads) {
     const m = lines[i].match(ENT);
     if (m) heads.push({ i, type: m[1], id: m[2], title: lines[i].slice(3).trim() });
   }
-  for (let k = 0; k < heads.length; k++) {
-    const h = heads[k];
-    const stop = k + 1 < heads.length ? heads[k + 1].i : end;
+  const listRows = new Map();
+  for (const i of subHeads) {
+    if (!/^###\s*交互实体清单/.test(lines[i])) continue;
+    let j = i + 1;
+    while (j < end && !(j !== i && /^###\s/.test(lines[j]))) {
+      const row = lines[j].match(/^\|\s*(P-\d+)\s*\|/);
+      if (row) {
+        const cells = lines[j].split('|').map((c) => c.trim());
+        listRows.set(row[1], { line: j + 1, type: cells[2] || '', name: cells[3] || '', file: cells[4] || '', status: cells[5] || '' });
+      }
+      j++;
+    }
+  }
+  if (!listRows.size) {
+    issues.push({ file, line: start, type: '原型覆盖', msg: '模块 10 缺「交互实体清单」表（页面/弹窗/弹层/抽屉须集中列出并逐个核对原型状态）' });
+  } else {
+    const headIds = new Set(heads.map((h) => h.id));
+    for (const h of heads) {
+      if (!listRows.has(h.id)) {
+        issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: '交互实体 ' + h.id + '（' + h.title + '）未列入交互实体清单' });
+      }
+    }
+    for (const [id, row] of listRows) {
+      if (/待核对|待定|待补/.test(row.status)) {
+        issues.push({ file, line: row.line, type: '原型覆盖', msg: '交互实体清单 ' + id + ' 状态为「' + row.status + '」，未完成核对' });
+      }
+      const refs = (row.file || '').match(/prototype\/[^\s)"'）|]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
+      for (const r of refs) {
+        if (!fs.existsSync(path.join(dir, r))) {
+          issues.push({ file, line: row.line, type: '原型覆盖', msg: '清单 ' + id + ' 引用的原型文件不存在：' + r });
+        }
+      }
+      if (/已有原型/.test(row.status) && !headIds.has(id)) {
+        issues.push({ file, line: row.line, type: '原型覆盖', msg: '清单 ' + id + ' 标「已有原型」但模块 10 无对应交互小节' });
+      }
+    }
+  }
+  for (const h of heads) {
+    const idx = subHeads.indexOf(h.i);
+    const stop = idx + 1 < subHeads.length ? subHeads[idx + 1] : end;
     const sec = lines.slice(h.i, stop).join('\n');
-    const refs = sec.match(/prototype\/[^\s`)"'）]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
+    const refs = sec.match(/prototype\/[^\s)"'）]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
     if (!refs.length && !/无原型/.test(sec)) {
-      issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: `交互实体 ${h.type} ${h.id}（${h.title}）无原型链接且未标注「无原型」` });
+      issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: '交互实体 ' + h.type + ' ' + h.id + '（' + h.title + '）无原型链接且未标注「无原型」' });
       continue;
     }
     for (const r of refs) {
       if (!fs.existsSync(path.join(dir, r))) {
-        issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: `引用的原型文件不存在：${r}` });
+        issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: '引用的原型文件不存在：' + r });
       }
     }
   }
