@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求全生命周期流程图 · PRD-workspace × ui-prototype</title>
+<style>
+  :root {
+    --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --muted:#687084; --line:#e2e6ee;
+    --blue:#3b5bdb; --blue-soft:#edf1ff; --teal:#0b7a75; --teal-soft:#e6f6f4;
+    --green:#1b7f4b; --green-soft:#e8f6ee; --amber:#8a6100; --amber-soft:#fdf3d7;
+    --red:#a3261b; --red-soft:#fdecea; --purple:#5f3dc4; --purple-soft:#f1ebff;
+    --gray-soft:#f1f3f7; --radius:12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:1240px; margin:0 auto; padding:26px 18px 64px; }
+  header h1 { font-size:24px; margin:0 0 8px; letter-spacing:.01em; }
+  header p { margin:4px 0; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px;
+    border:1px solid var(--line); background:#fff; color:var(--muted); margin:0 5px 4px 0; }
+  .pill.b { border-color:#9fb0f5; color:var(--blue); background:var(--blue-soft); }
+  .pill.t { border-color:#8fd0cb; color:var(--teal); background:var(--teal-soft); }
+  .pill.g { border-color:#a8d5bc; color:var(--green); background:var(--green-soft); }
+  .pill.a { border-color:#e3cb8a; color:var(--amber); background:var(--amber-soft); }
+  nav.toc { margin:16px 0 4px; display:flex; flex-wrap:wrap; gap:6px; }
+  nav.toc a { text-decoration:none; color:var(--ink); background:#fff; border:1px solid var(--line);
+    border-radius:99px; padding:3px 11px; font-size:12.5px; }
+  nav.toc a:hover { border-color:var(--blue); color:var(--blue); }
+  h2 { font-size:17px; margin:28px 0 12px; padding-left:10px; border-left:4px solid var(--blue); }
+  h3 { font-size:14.5px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:12.5px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
+  .callout { border-left:4px solid var(--blue); background:var(--blue-soft); padding:10px 14px; border-radius:8px; margin:10px 0; }
+  .callout.teal { border-color:var(--teal); background:var(--teal-soft); }
+  .callout.amber { border-color:var(--amber); background:var(--amber-soft); }
+  .callout.red { border-color:var(--red); background:var(--red-soft); }
+  .big { font-size:15px; font-weight:600; }
+  .flow-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:12px 0 4px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:12.5px; line-height:1.4; }
+  .chip b { display:block; font-size:12.5px; }
+  .chip small { color:var(--muted); font-size:11.5px; }
+  .chip.b { border-color:#a9b8f7; background:var(--blue-soft); }
+  .chip.t { border-color:#8fd0cb; background:var(--teal-soft); }
+  .chip.g { border-color:#a8d5bc; background:var(--green-soft); }
+  .chip.a { border-color:#e3cb8a; background:var(--amber-soft); }
+  .chip.p { border-color:#c5b3f5; background:var(--purple-soft); }
+  .arrow { color:#aab2c2; font-weight:700; font-size:15px; }
+  /* phase cards */
+  .phase { background:#fff; border:1px solid var(--line); border-radius:14px; margin:14px 0; overflow:hidden; }
+  .phase-head { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); background:#fafbff; flex-wrap:wrap; }
+  .phase-code { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px;
+    padding:0 8px; border-radius:8px; background:var(--blue); color:#fff; font-weight:700; font-size:12.5px; }
+  .phase.t .phase-code { background:var(--teal); } .phase.t .phase-head { background:#f5fcfb; }
+  .phase.a .phase-code { background:var(--amber); color:#3d2c00; } .phase.a .phase-head { background:#fffbf0; }
+  .phase.g .phase-code { background:var(--green); } .phase.g .phase-head { background:#f5fbf7; }
+  .phase.p .phase-code { background:var(--purple); } .phase.p .phase-head { background:#faf7ff; }
+  .phase-head .owner { margin-left:auto; font-size:12px; color:var(--muted); }
+  .phase-body { padding:12px 14px 14px; display:grid; gap:10px; }
+  .node { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; }
+  .node-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+  .node-code { font-size:11.5px; font-weight:700; color:var(--blue); background:var(--blue-soft); border-radius:6px; padding:1px 7px; }
+  .node-title { font-weight:600; font-size:13.5px; }
+  .node-tag { margin-left:auto; font-size:11.5px; border:1px solid var(--line); border-radius:99px; padding:0 8px; color:var(--muted); background:#fff; }
+  .node-grid { display:grid; grid-template-columns: 78px 1fr; gap:2px 8px; font-size:12.8px; }
+  .node-grid dt { color:var(--muted); } .node-grid dd { margin:0; }
+  .gate { margin-top:7px; padding:7px 9px; border-radius:8px; background:var(--amber-soft); border:1px dashed #ddc27a; font-size:12.5px; }
+  .gate.ok { background:var(--green-soft); border-color:#a8d5bc; }
+  .gate.bad { background:var(--red-soft); border-color:#e2b0a9; }
+  .branch { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:12.3px; }
+  .branch span { padding:2px 8px; border-radius:99px; background:var(--gray-soft); border:1px solid var(--line); }
+  .branch .pass { background:var(--green-soft); border-color:#a8d5bc; color:#145c36; }
+  .branch .fail { background:var(--red-soft); border-color:#e2b0a9; color:#7f1d15; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  @media (max-width:880px){ .grid2,.grid3{grid-template-columns:1fr;} .node-grid{grid-template-columns:70px 1fr;} }
+  table { border-collapse:collapse; width:100%; font-size:12.8px; background:#fff; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--gray-soft); font-weight:600; }
+  code { background:var(--gray-soft); padding:0 4px; border-radius:4px; font-size:12.3px; }
+  ul.tight { margin:4px 0 0; padding-left:18px; } ul.tight li { margin:2px 0; }
+  .why { border:1px solid #c9b6f3; background:var(--purple-soft); border-radius:12px; padding:12px 14px; }
+  .why h3 { color:var(--purple); }
+  .timeline { list-style:none; margin:8px 0 0; padding:0 0 0 18px; border-left:2px solid #cfd6e4; }
+  .timeline li { position:relative; margin:0 0 10px; padding-left:12px; font-size:12.8px; }
+  .timeline li::before { content:""; position:absolute; left:-23px; top:7px; width:8px; height:8px; border-radius:50%; background:var(--blue); }
+  .timeline li.red::before { background:var(--red); } .timeline li.green::before { background:var(--green); }
+  .timeline li.amber::before { background:var(--amber); }
+  footer { margin-top:34px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; }
+  @media print { body{background:#fff;} .wrap{max-width:none;padding:10px;} nav.toc{display:none;} .phase{break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>一个需求从出生到交付 · 全生命周期状态流程图</h1>
+  <p>把 <b>prd-workspace</b>（需求工程）和 <b>ui-prototype</b>（原型 / 高保真）串成一条线：先看结论，再按阶段展开。</p>
+  <p>
+    <span class="pill b">PRD-workspace v0.5.7</span>
+    <span class="pill t">ui-prototype v2.2.11</span>
+    <span class="pill">AI 只出草案与建议 · 结论由人签字</span>
+    <span class="pill">HTML 自包含 · 可打印</span>
+  </p>
+</header>
+
+<nav class="toc">
+  <a href="#overview">一页速览</a>
+  <a href="#lifecycle">完整状态流程</a>
+  <a href="#slice">分片必要性</a>
+  <a href="#concepts">四个易混概念</a>
+  <a href="#states">状态机速查</a>
+  <a href="#case">实例：PRD-2026-002</a>
+</nav>
+
+<section id="overview">
+  <h2>一页速览：从需求到交付的 7 个状态段</h2>
+  <div class="card">
+    <p class="big" style="margin:0 0 6px">一句话主线</p>
+    <p style="margin:0">需求落点与公共资产 → 写 PRD（模块 10 出《交互实体清单》）→ <b>编写期低保真</b>（能力六 / ui-prototype 单工序）→ 评分初评 + 正式评审 + DoR 准入 → 基线 → <b>按等级分片</b> → <b>高保真</b> + 双验收（规则符合性 C + UI 验收 E）→ 问题修复闭环 → 交付/上线 → 下次变更再回流。</p>
+    <div class="flow-chips">
+      <div class="chip b"><b>① 定位与准备</b><small>能力零/一/二/三</small></div><span class="arrow">→</span>
+      <div class="chip b"><b>② PRD 编写</b><small>模块 01–14 · 状态 编写中</small></div><span class="arrow">→</span>
+      <div class="chip t"><b>③ 编写期低保真</b><small>能力六 · prd check · 用户审核</small></div><span class="arrow">→</span>
+      <div class="chip a"><b>④ 评审与准入</b><small>AI 初评 → 人确认 → 正式评审 → DoR</small></div><span class="arrow">→</span>
+      <div class="chip p"><b>⑤ 分片</b><small>能力五 · 仅 DoR 后</small></div><span class="arrow">→</span>
+      <div class="chip g"><b>⑥ 高保真与验收</b><small>ui-prototype Step 8 · C/E 双验收</small></div><span class="arrow">→</span>
+      <div class="chip g"><b>⑦ 交付闭环</b><small>issues · coverage · 上线/归档</small></div>
+    </div>
+    <div class="callout teal" style="margin-bottom:0">
+      <b>先记住三个「不是」：</b>
+      低保真<b>不是</b>等分片后才画（编写期能力六就画，输入是模块 10 交互实体清单）；
+      分片<b>不是</b>写 PRD 的步骤（DoR 基线后才拆，是开发/验收的计数单位）；
+      高保真<b>不是</b>第二份 PRD（它消费已确认低保真 + 分片 TC，产出可验收的成品界面）。
+    </div>
+  </div>
+</section>
+<section id="lifecycle">
+<h2>完整状态流程（按阶段展开）</h2>
+<p class="sub">每张卡写清：谁做、输入、动作、产出、闸门；红线是「AI 只出草案与建议，评分确认 / 正式评审 / 准入 / 门禁结论由人签字」。</p>
+
+<div class="phase">
+  <div class="phase-head"><span class="phase-code">阶段 A</span><b>需求出生与准备</b><span class="sub">PRD-workspace 能力零 → 一 → 二 → 三</span><span class="owner">AI 引导 · 人确认等级与复杂决策</span></div>
+  <div class="phase-body">
+    <div class="node">
+      <div class="node-head"><span class="node-code">A1</span><span class="node-title">能力零 · 初始化（每次流程第一步）</span><span class="node-tag">§1</span></div>
+      <dl class="node-grid"><dt>动作</dt><dd>检查 <code>requirements/</code> 是否存在。不存在：读 defaults 第 10 节 8 项全局资产清单 → <b>先问产品名</b>（禁编造）→ 复制 8 项模板到 <code>requirements/globals/</code> → 生成 <code>manifest.md</code> → 汇报。存在：逐项校验齐全性，缺失转能力二。</dd><dt>产出</dt><dd><code>requirements/globals/</code> 8 项资产 + <code>manifest.md</code>（产品信息 / 资产状态 / 迭代列表 / 变更记录）</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">A2</span><span class="node-title">任务快速判定</span><span class="node-tag">§0</span></div>
+      <dl class="node-grid"><dt>分流</dt><dd>新需求 / 老迭代完善 / 结构检查 / 质量评分 / 编写期原型 / 开发期（拆切片·高保真·覆盖率）；意图不明先问清。判定结果与依据记入留痕。</dd><dt>关键</dt><dd>「画低保真」→ 编写期能力六（阶段 C，<b>不要求先过 DoR</b>）；「拆切片 / 高保真」→ 开发期能力五（阶段 E/F，<b>必须先过 DoR 建基线</b>）。</dd></dl>
+    </div>
+    <div class="grid2">
+      <div class="node">
+        <div class="node-head"><span class="node-code">A3</span><span class="node-title">能力一 · 启动与需求定位</span><span class="node-tag">§2</span></div>
+        <dl class="node-grid"><dt>动作</dt><dd>判断落点：全新项目 / 已有产品新需求 / 老迭代完善；用户给编号直接用，没给读 manifest 匹配并确认。同时给 <b>等级建议 L1/L2/L3</b>；命中 AI 强制升级规则（模型决策 / Agent 自主执行 / 工具调用 / 知识库 / 用户数据）最低按专项评审，不得归 L1；等级存疑属 C4 问用户。</dd><dt>产出</dt><dd>定位结果 + 等级建议 → 写入迭代 <code>decisions.md</code></dd></dl>
+      </div>
+      <div class="node">
+        <div class="node-head"><span class="node-code">A4</span><span class="node-title">能力二 · 公共材料检查与补建</span><span class="node-tag">§3</span></div>
+        <dl class="node-grid"><dt>动作</dt><dd>每次流程启动必检 8 项：<code>glossary / domain-model / exception-catalog / interaction-spec / business-rules / product-background / nfr / acceptance-standards</code>。每项三结果：齐全跳过 / 简单决策按 R1–R4 直接补并留痕 / 复杂决策按 C1–C5 停下来问用户。</dd><dt>铁律</dt><dd>R 与 C 冲突一律按复杂处理；每次自行判断必须留痕，不留痕视为未执行。</dd></dl>
+      </div>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">A5</span><span class="node-title">能力三 · 迭代定位：新建迭代 / 老迭代变更</span><span class="node-tag">§4</span></div>
+      <dl class="node-grid"><dt>新建</dt><dd>分配 <code>PRD-YYYY-NNN</code> → 建 <code>requirements/iterations/PRD-YYYY-NNN-&lt;需求名&gt;/</code> → 复制 <code>prd.md</code> + <code>decisions.md</code> → manifest 登记（状态=编写中）→ 进编写辅助。</dd><dt>老迭代</dt><dd>读版本与状态 → 对照变更表（记录即可 / 确认影响 / 重新评审 / 技术评估 / 专项评估+回归 / 重建版本）→ 改 PRD 并升版（非核心 V1.x；业务规则变化 V2.0 重新评审）→ 登记变更记录 + 留痕 + manifest → 回填全局资产 → <b>同步核对 9 项</b>（范围/功能点/流程/规则/字段/交互与原型/异常/NFR/AC/变更记录）→ 复核全部「本期跳过」。</dd><dt>贯穿</dt><dd>决策分级 §5（R1–R4 直接执行；C1–C5 先问人：业务规则 / 领域模型 / 影响已有基线 / 分级争议 / 删除操作）+ 全程留痕。</dd></dl>
+    </div>
+  </div>
+</div>
+<div class="phase">
+  <div class="phase-head"><span class="phase-code">阶段 B</span><b>PRD 编写（状态：编写中）</b><span class="sub">PRD-workspace §6.1 · 模块 01–14</span><span class="owner">AI 起草 · 人确认业务内容</span></div>
+  <div class="phase-body">
+    <div class="node">
+      <div class="node-head"><span class="node-code">B1</span><span class="node-title">按模板 required 逐模块补全</span><span class="node-tag">§6.1</span></div>
+      <dl class="node-grid"><dt>动作</dt><dd>对照 <code>prd.md</code> 模板 required 清单逐模块引导；每完成一个模块在对话中确认；每次写盘 ≤ 3–4 个模块。模块 09（数据与领域模型）用 DDD 方法，AI 草案必须标「草案，需产品确认」。引用全局资产写「见 glossary.md #术语名」，不复制正文。</dd><dt>产出</dt><dd><code>prd.md</code> 全套模块（01–14，含模块 13 验收标准 AC 与模块 15 评审记录）。</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">B2</span><span class="node-title">模块 10 交互设计 · 必须产出《交互实体清单》</span><span class="node-tag">§6.1 / wireframe §0.6</span></div>
+      <dl class="node-grid"><dt>表列</dt><dd><code>编号 | 类型 | 名称 | 原型文件 | 状态</code>；触发入口从实体小节 / 功能点取。四类实体：<b>页面</b> / <b>弹窗</b> / <b>弹层（含小弹层、提示层、气泡、悬浮卡片）</b> / <b>抽屉（侧滑）</b>。一次性通用 toast 走全局 <code>interaction-spec.md</code>，不单列。</dd><dt>三态</dt><dd><code>已有原型</code>（文件存在且可定位） / <code>无原型（原因）</code>（原因写清并经人确认） / <code>待核对</code>（不算完成，DoR 前必须顶掉）。</dd><dt>红线</dt><dd>只列页面、漏弹窗/弹层/抽屉 = 模块 10 未完成；正文提到的交互对象必须进表；缺表/漏列 → 后续闸门直接阻断，不由 ui-prototype 猜。</dd></dl>
+      <div class="gate">闸门：模块 10 清单 ↔ 各实体小节双向对得上；清单存在且完整，才允许进入能力六与后续评分。</div>
+    </div>
+  </div>
+</div>
+<div class="phase t">
+  <div class="phase-head"><span class="phase-code">阶段 C</span><b>编写期低保真（能力六 · 模块 10 之后，DoR 之前）</b><span class="sub">PRD-workspace §6.4 × ui-prototype 单工序</span><span class="owner">AI 出线框 · 人审核确认基础原型</span></div>
+  <div class="phase-body">
+    <div class="callout teal" style="margin:0"><b>关键：低保真按「交互实体清单」逐条画，不依赖分片。</b>输入 = 模块 10 清单 + 模块 06 流程 + 模块 11 异常 + 模块 08 规则分支；弹窗、弹层、抽屉与页面同等对待，不得跳过。</div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">C1</span><span class="node-title">ui-prototype 单工序：闸门 → 确认 → 逐实体画 → 状态派生</span><span class="node-tag">wireframe §0.5/§0.6/§1/§5/§6</span></div>
+      <dl class="node-grid">
+        <dt>G0 闸门</dt><dd><b>交互实体清单闸门</b>：四类实体全列；无表 / 漏列 / 状态待核对 → 退回补表，不画；「无原型（原因）」原因经人确认。每个待画实体落到唯一 <code>文件#画布N</code>。</dd>
+        <dt>框架确认</dt><dd>五问：列出 0/1 灰；冻结列不写死列数、列组范围人确认；确认后才出结构 × 规范对照表（§1，按实体出表）。</dd>
+        <dt>A 低保真</dt><dd>逐实体出画布：页面沿用已确认骨架；弹窗最小画布 = 遮罩 + 标题 + 内容/表单 + 底栏按钮（标禁用/可用态）+ 关闭入口；多步弹窗按步骤画；提示层/抽屉有自己画布。<b>标注里提编号不算已画</b>。交付四件套：线框 HTML + 默认视图截图 + 《交互实体销项表》 + 待确认点。</dd>
+        <dt>A+ 状态派生</dt><dd>按实体逐行：页顶一排状态入口，<b>一次只显示一个状态，点哪个看哪个（不平铺）</b>；每个状态视图含状态名 + 触发条件 + 预期表现 + 标注图例（编号悬停看条款）；弹窗/提示层/抽屉的特殊态不得跳过。新产物英文小写命名，不改已确认基础原型。</dd>
+        <dt>留痕</dt><dd>产物落 <code>&lt;迭代目录&gt;/prototype/</code>；模块 10 各实体小节挂链接，清单状态从「待核对」→「已有原型」（写回文件#画布）；<code>decisions.md</code> 记覆盖实体编号 + 门禁结果；模块 15 评审记录登记低保真版本覆盖实体编号。</dd>
+      </dl>
+      <div class="gate">出口闸门（顺序固定）：① <code>prd check</code> 原型覆盖零异常（清单在、双向对得上、状态非待核对、文件存在且已挂链）→ ② 用户审核低保真主态/异常态/标注 → ③ 留痕完成。</div>
+      <div class="branch"><span class="fail">有异常 / 漏实体 / 待核对 → 回阶段 B 补表或回 C1 补画重核</span><span class="fail">用户不通过 → 记录意见回 C1 修订</span><span class="pass">通过 → 进入阶段 D 评分与准入</span></div>
+    </div>
+  </div>
+</div>
+<div class="phase a">
+  <div class="phase-head"><span class="phase-code">阶段 D</span><b>评分 · 正式评审 · DoR 研发准入</b><span class="sub">PRD-workspace §6.2 / §6.3 · defaults 第 4/5/7 节</span><span class="owner">AI 初评草案 · 人确认分数/评审/准入签字</span></div>
+  <div class="phase-body">
+    <div class="grid2">
+      <div class="node">
+        <div class="node-head"><span class="node-code">D1</span><span class="node-title">评分前置门禁 + 原型覆盖硬检查</span><span class="node-tag">§6.2</span></div>
+        <dl class="node-grid"><dt>门禁</dt><dd>评分前先跑 <code>prd check</code>；存在「原型覆盖」异常（缺清单 / 实体未列入 / 待核对 / 无链接 / 文件不存在）<b>不得出评分草案</b>，回阶段 C 补画/补链/补表后重跑。</dd><dt>硬检查</dt><dd>对清单逐个核：① 清单有该实体 ② <code>prototype/</code> 文件存在 ③ 已挂链接或标「无原型（原因）」。缺口逐条写进「覆盖缺口」，D6 有缺口不得满分；核心流程弹窗/弹层缺口 D6 ≤ 6 分。</dd></dl>
+      </div>
+      <div class="node">
+        <div class="node-head"><span class="node-code">D2</span><span class="node-title">AI 初评（D1–D10）与分数线建议</span><span class="node-tag">§6.2</span></div>
+        <dl class="node-grid"><dt>动作</dt><dd>十维权重 D1–D10（10/10/10/10/15/10/10/10/10/5，N/A 折算需人核对）逐项打分 + 扣分理由；一票否决逐条列出；只给「建议」不定论。</dd><dt>分数线</dt><dd>90–100 通过 ｜ 80–89 有条件通过 ｜ 60–79 退回修改 ｜ &lt;60 不予准入。分数由用户确认（AI 初评不是最终结论）。</dd></dl>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="node">
+        <div class="node-head"><span class="node-code">D3</span><span class="node-title">正式评审（人评审会）</span><span class="node-tag">模块 15 · 评审记录</span></div>
+        <dl class="node-grid"><dt>动作</dt><dd>产品 / 研发 / 相关方评审 PRD 与低保真；评审意见与处理写入模块 15 评审记录与 <code>decisions.md</code>。</dd><dt>不通过</dt><dd>回阶段 B 改 PRD 或回阶段 C 改低保真 → 重跑 prd check 与评分。</dd></dl>
+      </div>
+      <div class="node">
+        <div class="node-head"><span class="node-code">D4</span><span class="node-title">DoR 研发准入（13 项）</span><span class="node-tag">§6.3 · defaults 第 7 节</span></div>
+        <dl class="node-grid"><dt>门禁</dt><dd><code>prd check</code> 须零原型覆盖异常；第 7 项「页面交互」按清单逐项有原型或标无原型（原因）；否则不得进准入。</dd><dt>输出</dt><dd>固定分类：① 适用已完成项 ② N/A（写原因，如无 AI 能力） ③ 需人确认项（正式评审、准入签字等）。全部适用项完成且无一票否决 → 建议「可准入」，人确认后 <code>prd.md</code> 状态改「<b>已发布（基线）</b>」并登记 manifest。</dd></dl>
+      </div>
+    </div>
+    <div class="gate">状态迁移：编写中 →（评分 / 评审 / 准入全部过）→ 已发布（基线）。任何一关未过留在编写中；基线后才解锁能力五。基线变更：V2.0 重新评审；V1.x 按影响同步。</div>
+  </div>
+</div>
+</section>
+
+<section id="delivery">
+<h2>阶段 E–F：分片 → 高保真 → 双验收 → 交付闭环</h2>
+
+<div class="phase p">
+  <div class="phase-head"><span class="phase-code">阶段 E</span><b>能力五 · 拆片（DoR 基线之后才做）</b><span class="sub">PRD-workspace §8 · references/atomic-slice-spec.md</span><span class="owner">AI 出切片目录 · 人确认粒度 · 人确认门禁</span></div>
+  <div class="phase-body">
+    <div class="node">
+      <div class="node-head"><span class="node-code">E1</span><span class="node-title">前置判定：先看等级，再决定拆不拆</span><span class="node-tag">§8 · defaults 第 13 节</span></div>
+      <dl class="node-grid"><dt>硬前置</dt><dd>先重读文件（<code>prd.md</code> 状态字段、模块 07 功能点、manifest 状态）——<b>已发布（基线）才解锁</b>；未过 DoR 不得拆。</dd><dt>等级适配</dt><dd><b>L1</b>：不拆切片，验收标准本身就是清单。<b>L2</b>：预计功能点 &gt; 5 才拆；≤ 5 时用例直接写在 PRD 模块 13。<b>L3</b>：全套拆解。</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">E2</span><span class="node-title">拆片流程：清单确认 → 生成 specs → AC 覆盖核对</span><span class="node-tag">§8</span></div>
+      <dl class="node-grid"><dt>目录清单</dt><dd>读 atomic-slice-spec + slice-template → 输出切片目录清单（REQ 编号 / 片名 / 优先级 P0-P2 / 覆盖的 AC 编号 / 一句话摘要）。</dd><dt>人确认</dt><dd>清单交用户确认粒度（漏拆 / 过拆 / 优先级）；<b>确认前不得生成切片文件</b>；确认动作留痕 decisions.md。</dd><dt>生成与核对</dt><dd>逐片生成到 <code>requirements/iterations/&lt;迭代&gt;/specs/REQ-NN_&lt;功能名&gt;.md</code>；业务规则只引用 PRD 的 BR 编号，不复制正文；全部切片的 AC 覆盖集合 = PRD 模块 13 全部 AC，缺 AC = 拆解遗漏补拆。</dd><dt>每片三节</dt><dd>① 锚点 / 字段 / 规则 / 等级（引用 BR/AC，不重复正文） ② 交互与边界 · 异常与负向约束（可核对） ③ BDD 验收用例 TC（每条 Then 可勾选）。</dd></dl>
+    </div>
+  </div>
+</div>
+
+<div class="phase g">
+  <div class="phase-head"><span class="phase-code">阶段 F</span><b>高保真 · 双验收 · issues 修复闭环 · 交付/上线</b><span class="sub">ui-prototype 8 步 / Step 8 · spec-acceptance · PRD-workspace §8</span><span class="owner">AI 实现与验证统计 · 人验收签字 / 裁决</span></div>
+  <div class="phase-body">
+    <div class="callout amber" style="margin:0"><b>两条入口，同一出口：</b>主路线已有编写期确认过的低保真 → 高保真沿用已确认线框，切片用于实现与验收；切片驱动路线（ui-prototype 8 步）若尚无确认低保真，则从 Step 0–4 按片派发低保真（≤ 4 并发）→ Step 5 先逐行销项《交互实体销项表》0 漏再逐片核对 → Step 6 用户确认 → Step 7 状态派生 → Step 8 高保真。</div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">F1</span><span class="node-title">高保真原型 / 成品界面</span><span class="node-tag">ui-prototype Step 8</span></div>
+      <dl class="node-grid"><dt>输入</dt><dd>已确认基础原型 + 状态派生页 + 分片 TC + PRD 规则/交互/异常；设计确认边界。</dd><dt>动作</dt><dd>ui-prototype 五层地图（内容/结构/风格/组件/体验）逐层落：tokens 体系（禁止硬编码色值）、页面模板、组件结构、交互态；REST 真实规则校验；禁用原生 alert、裸置灰等负向约束。</dd><dt>产出</dt><dd>高保真 HTML / 可交付页面 + 截图 + 规则验收对照；若切片需求与已确认低保真冲突 → 走缺口循环回阶段 C 补画或记待确认点。</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">F2</span><span class="node-title">双验收：C 规则符合性 + E UI 验收</span><span class="node-tag">spec-acceptance 六步 / ui-prototype</span></div>
+      <dl class="node-grid"><dt>C 规则</dt><dd>验收切片三节（消费契约）：逐条 TC 对照实现判 Pass / Fail（Fail 附失败现象）→ 片结论；MUST 偏离计 Fail，SHOULD 偏离单列不进 Fail 计数但须评审记录。可与高保真同步跑。</dd><dt>E UI 验收</dt><dd>逐项核功能 / 几何 / 像素 / 交互态：页面能走通、元素位置尺寸对、视觉与 tokens 一致、状态覆盖无漏；专查弹窗/提示层/抽屉实体是否真的可打开可关闭、禁用/可用态是否对。</dd><dt>门禁</dt><dd>覆盖率 = Pass 片数 / 总片数，写 <code>coverage.md</code>；<b>P0 切片 100% 通过</b>；P1/P2 可遗留但必须记录原因与责任人；AI 只出统计与建议，门禁结论由人确认。</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">F3</span><span class="node-title">Fail 处置：issues.md 九要素 + 修复状态机</span><span class="node-tag">§8 · templates/issues-template.md</span></div>
+      <dl class="node-grid"><dt>立即落盘</dt><dd>验证后立即把全部 Fail 展开为问题条目写入迭代目录 <code>issues.md</code>（编号 ISS-NN），九要素不得留空：来源片 / 问题描述 / 等级建议 / 裁决 / 状态 / 开始时间 / 负责人 / 前置依赖 / 验收记录（无值写「无」或 TBD）。</dd><dt>裁决与修复</dt><dd>交用户逐条裁决：修复 / 跳过 / 转需求变更；<b>裁决前不得派发修复</b>。小问题直接派 agent 修；复杂问题（跨片联动 / 动业务规则 / 改数据结构）先把修复方案报用户确认，确认前保持「待处理」。</dd><dt>状态机</dt><dd>待处理 → 解决中 → 已完成待验收 → 已完成 / 跳过；验收失败重开回待处理并保留失败记录；同一问题重开 2 次仍失败升级用户裁决。</dd><dt>出口</dt><dd>所有问题「已完成」或「跳过」（跳过仅用户可标）→ 更新 coverage.md 终态覆盖率 → 门禁判定 → 交付/上线/归档；全程留痕 decisions.md。</dd></dl>
+    </div>
+    <div class="node">
+      <div class="node-head"><span class="node-code">F4</span><span class="node-title">交付与变更回流</span><span class="node-tag">状态：已交付/上线</span></div>
+      <dl class="node-grid"><dt>完成态</dt><dd>PRD 已发布（基线）+ DoR 过 + 切片覆盖完整 + 高保真/实现通过 C/E 双验收 + P0 覆盖率 100% + issues 全部关闭/跳练 → 需求本轮结束（交付或上线）。</dd><dt>变更回流</dt><dd>PRD 升 V2.0 重新评审 → 切片清单作废重拆；V1.x 非核心调整 → 受影响切片单独重拆并标原因；新需求 / 新变更 → 回阶段 A 能力三（同步核对 9 项）重跑对应后续阶段。</dd></dl>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="slice">
+  <h2>分片必要性：为什么要有「切片」，什么时候才需要</h2>
+  <div class="why">
+    <h3>一句话：分片不是写 PRD 的必选项，是把「模糊的整体需求」变成可数、可验收、可分工的开发单位。</h3>
+    <p style="margin:6px 0 0">它解决四个问题：① <b>漏做可指名道姓</b>——覆盖率 = Pass 片数 / 总片数，不再是感觉；② <b>每片自带可勾选验收</b>（BDD TC，对应 AC / BR 编号）；③ <b>并行分工</b>——每个切片可派一个独立实现/验证 agent，批内并行 ≤ 4；④ <b>接口统一</b>——高保真、验证、issues 都消费同一份切片，不重复读整本 PRD。</p>
+    <table style="margin-top:10px">
+      <tr><th>需求等级</th><th>处理</th><th>结果</th></tr>
+      <tr><td>L1</td><td>不拆切片</td><td>模块 13 验收标准本身就是清单</td></tr>
+      <tr><td>L2</td><td>预计功能点 &gt; 5 才拆</td><td>≤ 5 个：用例直接写在 PRD 模块 13；&gt; 5 个：拆 <code>specs/</code></td></tr>
+      <tr><td>L3</td><td>全套拆解</td><td>逐片生成 <code>REQ-NN_功能名.md</code>；覆盖全部 AC</td></tr>
+    </table>
+    <div class="callout amber" style="margin:10px 0 0"><b>它不在低保真之前：</b>低保真（编写期能力六）的输入是模块 10《交互实体清单》，在 DoR 前就完成；分片在 DoR 基线后才发生，服务于实现 / 高保真 / 验收。不要在写完 PRD 先去拆片再画低保真。</div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>不拆直接开发会怎样</h3>
+      <ul class="tight">
+        <li>需求是一整本 PRD，实现到哪算完没人能说清；</li>
+        <li>验收靠人工回忆，漏一条异常/状态没发现；</li>
+        <li>多 agent / 多人并行没有边界，重叠或漏项；</li>
+        <li>测试 Fail 无法对应到一条可关闭的问题，修复循环失控。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>拆片后得到什么</h3>
+      <ul class="tight">
+        <li>一份可数清单：<code>REQ-01…REQ-NN</code>，带 P0/P1/P2 与覆盖 AC；</li>
+        <li>每片三段：锚点/规则 + 交互/异常/负向约束 + BDD TC；</li>
+        <li>覆盖率公式与 P0 100% 门禁；</li>
+        <li>issues ↔ 来源片 ↔ 验收记录 可追溯，基线变更时可定位受影响切片。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="concepts">
+  <h2>四个易混概念：低保真 / 评分 / 正式评审 / DoR / 高保真 / 分片</h2>
+  <div class="card" style="padding:0;overflow:auto">
+    <table>
+      <tr><th>环节</th><th>时间点</th><th>回答什么问题</th><th>输入</th><th>产出</th><th>谁决定 / 闸门</th></tr>
+      <tr><td><b>低保真</b></td><td>编写期（模块 10 后、评分前）</td><td>界面结构 / 交互挂载 / 弹窗抽屉长什么样</td><td>交互实体清单 + 流程/异常/规则</td><td><code>prototype/</code> 线框 + 状态页 + 销项表</td><td>用户审核；<code>prd check</code> 零原型覆盖异常</td></tr>
+      <tr><td><b>质量评分</b></td><td>低保真已过门禁后</td><td>PRD 写得好不好、能不能往下走</td><td><code>prd.md</code>（含原型覆盖）+评分表</td><td>AI 初评草案（D1–D10 + 扣分理由 + 覆盖缺口）</td><td>人确认分数；AI 不做准入决策</td></tr>
+      <tr><td><b>正式评审</b></td><td>评分之后 / DoR 之前（可与评分并行）</td><td>业务 / 技术 / 相关方认不认这份需求</td><td>PRD + 低保真 + 评分草案</td><td>模块 15 评审记录 + decisions 意见处理</td><td>人评审会；意见回写重跑</td></tr>
+      <tr><td><b>DoR 准入</b></td><td>正式评审后、基线前</td><td>研发能不能开工（13 项 + 一票否决）</td><td>PRD + 原型 + 评审记录</td><td>DoR 核对表（已完成 / N/A / 需人确认三类）</td><td>人签字；过 → PRD = 已发布（基线）</td></tr>
+      <tr><td><b>分片</b></td><td>基线之后（DoR 过）</td><td>开发和验收拆成哪些可数单元</td><td>基线 PRD（模块 07/13）+ 等级</td><td><code>specs/REQ-NN</code> + 切片目录清单</td><td>人确认粒度（确认前不生成）；AC 全覆盖</td></tr>
+      <tr><td><b>高保真</b></td><td>分片 / 低保真确认后</td><td>最终界面长什么样、如何实现</td><td>已确认低保真 + 状态派生 + 切片 TC + tokens</td><td>高保真页面 / 成品界面 + 截图 + 规则对照</td><td>设计确认 / 双验收</td></tr>
+      <tr><td><b>双验收</b></td><td>实现 / 高保真完成后</td><td>做出来的东西合不合格</td><td>切片 TC + 规则 + 成品界面</td><td>C 规则符合性（Pass/Fail 片）+ E UI 验收</td><td>P0 100%；问题进 issues 闭环；人确认门禁</td></tr>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:8px">注意：「评审」在文档里有两个场景——一个是低保真阶段的<b>用户审核</b>（确认基础原型/状态页，模块 15 登记），另一个是评分后的<b>正式评审</b>（人评审会）；两者都留痕，不要混为一谈。</p>
+</section>
+<section id="states">
+  <h2>状态机速查：需求当前在哪、下一步去哪</h2>
+  <div class="card" style="padding:0;overflow:auto">
+    <table>
+      <tr><th>状态</th><th>含义</th><th>入口条件</th><th>下一步 / 回流</th></tr>
+      <tr><td>S0 未初始化</td><td>没有 <code>requirements/</code> 或资产不全</td><td>首次启动或有缺失</td><td>能力零初始化 → 能力二补建 → S1 编写中</td></tr>
+      <tr><td>S1 编写中</td><td>PRD 正在逐模块撰写，模块 10 清单同步产出</td><td>能力三完成（新建 / 变更）</td><td>清单完成 → S2 低保真制作中；也可先做结构检查</td></tr>
+      <tr><td>S2 低保真制作中</td><td>能力六 / ui-prototype 单工序按实体画布 + 状态派生</td><td>模块 10 清单已产出</td><td><code>prd check</code> 有异常 / 漏实体 / 待核对 → 留 S2 补画补表；零异常 + 用户审核过 → S3 待评分</td></tr>
+      <tr><td>S3 待评分</td><td>prd check 原型覆盖零异常；AI 出评分草案</td><td>低保真审核通过，留痕完成</td><td>分数确认 &lt;60 / 60–79 / 有条件 / 通过 → 需修订回 S1/S2；可进入评审 / DoR 准备 → S4</td></tr>
+      <tr><td>S4 评审 / DoR 中</td><td>正式评审 + 13 项 DoR + 一票否决 + 人签字</td><td>评分草案完成</td><td>未通过或 N/A 需确认 → 回 S1/S2；全部适用项完成且无一票否决 → S5 已发布基线</td></tr>
+      <tr><td>S5 已发布（基线）</td><td>PRD 状态已发布，manifest 登记</td><td>DoR 通过 + 人确认</td><td>L1 不拆 → S7 高保真/实现验收；L2 &gt;5 或 L3 → S6 分片；变更→ S1</td></tr>
+      <tr><td>S6 已分片</td><td><code>specs/REQ-NN</code> 已确认并生成，AC 全覆盖</td><td>能力五清单经用户确认粒度</td><td>→ S7 高保真/实现；新增切片或 AC 覆盖缺 → 回 S6 补拆</td></tr>
+      <tr><td>S7 高保真 / 实现中</td><td>按已确认低保真 + 切片做成品界面或实现</td><td>分片完成，或 L1 直接进</td><td>→ S8 双验收 / 问题闭环</td></tr>
+      <tr><td>S8 双验收 / 修复中</td><td>C 规则符合性 + E UI 验收；Fail → issues → 修复 → 复审</td><td>实现 / 高保真产出</td><td>P0 100% 且 issues 全部完成/跳过 → S9 已交付；未过 / 问题重开 → 留 S8；P1/P2 遗留写原因责任人</td></tr>
+      <tr><td>S9 已交付 / 上线</td><td>本轮需求结束（交付或上线归档）</td><td>门禁结论经人确认</td><td>新变更 → 回 S1（V2.0 重评审/重拆片；V1.x 受影响切片重拆）</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="case">
+  <h2>用一个真实例子走一遍：PRD-2026-002 账号激活与终端绑定</h2>
+  <div class="card">
+    <ol class="timeline">
+      <li><b>阶段 A–B：</b>新建迭代 <code>PRD-2026-002-account-verification-terminal</code>，写 <code>prd.md</code>；第 10 章列出了页面与交互对象：P-000 导航变更、P-100 账号激活列表页、P-101 绑定终端（左树右表）、P-102 下发验证、P-103 解绑确认、P-104 进度/失败原因弹层。</li>
+      <li class="red"><b>旧流程踩的坑：</b><code>prototype/</code> 只画了 3 个页面级文件（终端选择器 / 账号激活页 / 账号资产页-终端筛选），<b>没有 P-102/P-103/P-104 的弹窗、弹层</b>；也没有《交互实体清单》总表，平时看文档以为画齐了。</li>
+      <li class="amber"><b>v0.5.5–v0.5.7 补上闸门：</b>模块 10 必须建《交互实体清单》；<code>prd check</code> 报「模块 10 缺交互实体清单表」「实体沉入正文未列入 / 待核对 / 文件不存在」；评分前若有覆盖异常，不出评分草案；DoR 第 7 项也因此不得勾完成。</li>
+      <li class="green"><b>现在的正确路线：</b>补清单（含无原型原因或待补）→ 能力六 / ui-prototype 画 P-102/P-103/P-104（弹窗最小画布、弹层状态），销项表逐行 0 漏 → <code>prd check</code> 零原型覆盖异常 → 用户审核低保真 → 评分（原 84 分在有条件区间，覆盖缺口记入 D6 并补画）→ 正式评审与 DoR（13 项逐项）→ 基线 → L3 分片 → 高保真 + C/E 双验收 → issues 修复关闭 → 交付。</li>
+    </ol>
+    <div class="callout red" style="margin-bottom:0"><b>这个例子正好回答三个问题：</b>① 低保真为什么不能只按页面画 → 弹窗/弹层也是独立交互实体；② 评分/DoR 为什么会漏 → 没有清单式硬核对，AI 只看文档正文看不出缺文件；③ 分片能解决它吗 → 不能，它根本不负责低保真，是在 DoR 后才把验证拆成可数片。</div>
+  </div>
+</section>
+
+<footer>
+  权威文本：<code>D:/知识库/PRD-workspace-my/skills/prd-workspace/SKILL.md</code> + <code>defaults.md</code>；<code>C:/Users/wly32/Desktop/原型设计/skills/ui-prototype/SKILL.md</code> + <code>references/</code>。<br>
+  版本口径：PRD-workspace v0.5.7（能力零~六）、ui-prototype v2.2.11（交互实体清单闸门 + 8 步编排）。本图随两仓版本同步；仅作导览，冲突时以 skill 正文为准。
+</footer>
+</div>
+</body>
+</html>
