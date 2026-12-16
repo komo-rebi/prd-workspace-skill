@@ -4,6 +4,18 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.5（2026-12-16）
+- **修原型漏项与评分盲区**（实例：PRD-2026-002 模块 10 有弹窗 P-102/P-103、弹层 P-104，但低保真只画了 3 个页面，AI 初评 84 分未扣）
+  - SKILL.md §6.1：模块 10 必须输出「交互实体清单」表（页面/弹窗/弹层/抽屉逐项，不得只列页面）
+  - SKILL.md §6.2：评分前做「原型覆盖硬检查」（清单/文件/链接三件事），缺口写「覆盖缺口」并扣 D6（有缺口不满分，核心弹窗 ≤ 6 分）
+  - SKILL.md §6.3：DoR 第 7 项核对须含交互实体原型覆盖
+  - SKILL.md §7：结构检查新增第 4 项「交互实体 ↔ 原型覆盖」
+  - defaults.md 第 4 节 D6 评分口径 + 第 7 节第 7 项；
+  - templates/prd-template.md 模块 10 新增「交互实体清单」表模板
+  - references/check-list.md DoR 第 7 项 + 结构检查清单
+  - bin/cli.js `prd check` 新增原型覆盖检查：模块 10 每个页面/弹窗/弹层小节须有 prototype/ 链接（或标「无原型」），引用文件不存在也报
+  - scenarios/S-04 新增 Q-06 原型覆盖核对（量规变动记 baselines 待跑）
+
 ## v0.5.4（2026-12-15）
 - **SKILL.md §10.4 新增「渐进式披露」话术原则**：先给结论/目录/摘要，细节按需展开（折叠块或等用户点开/追问），禁止把全部规则、全部字段、全部文件内容一次平铺；用户关注某环节时再展开那一层
 - **流程图页面改为渐进式披露**：`docs/flow/flow-current.html` 默认只展示「一页速览（目录）+ 11 个可点击标题」，其余折叠；README 流程图节主干总图与发版规则收入 `<details>`

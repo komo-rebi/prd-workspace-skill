@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>prd-workspace 工作流程图 · 当前快照 v0.5.4</title>
+<title>prd-workspace 工作流程图 · 当前快照 v0.5.5</title>
 <style>
   :root {
     --bg: #f7f8fa; --card: #ffffff; --line: #e3e6ec; --line-strong: #c9ced8;
@@ -76,7 +76,7 @@
 <div class="wrap">
 <header>
   <h1>prd-workspace 工作流程图</h1>
-  <p><span class="pill accent">当前快照 v0.5.4</span><span class="pill">2026-12-15</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">v0.5.4 增：渐进式披露原则</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 按需展开版</span></p>
+  <p><span class="pill accent">当前快照 v0.5.5</span><span class="pill">2026-12-15</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">v0.5.4 增：渐进式披露 · v0.5.5 增：原型覆盖核对</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 按需展开版</span></p>
   <p class="sub">细枝末节全展开：每条闸门 / 产物 / 决策分级 / 状态机 / 条款锚点。权威文本：<code>skills/prd-workspace/SKILL.md</code> + <code>defaults.md</code>；版本快照：<code>docs/flow/flow-v&lt;版本&gt;.md</code>。</p>
 </header>
 
@@ -203,6 +203,7 @@
       <h3>§6.1 PRD 编写辅助</h3>
       <ul class="tight">
         <li>按 <code>prd.md</code> 模板标识 required 清单逐模块引导补全，每完成一个模块对话确认；每次写盘 ≤3~4 个模块，写完一段落一段</li>
+        <li><b>模块 10 交互实体清单</b>：页面/弹窗/弹层/抽屉逐条一行（编号/类型/名称/原型文件/状态），不得只列页面</li>
         <li>模块 09 领域模型：提示 DDD（实体/值对象/聚合/领域事件/限界上下文，见 <code>references/domain-driven-design.md</code>）；AI 起草必须标注「草案，需产品确认」</li>
         <li>模块 11 AI 专项：命中强制升级规则 → 提示必填 AI 专项 8 模块</li>
         <li>引用规范：全局资产已有的内容写「见 glossary.md #术语名」，不复制正文</li>
@@ -211,6 +212,7 @@
     <div class="card">
       <h3>§6.2 质量评分支持</h3>
       <ul class="tight">
+        <li><b>原型覆盖硬检查（评分前必做）</b>：实体清单 ↔ prototype 文件 ↔ prd 链接逐条核对，缺口写「覆盖缺口」并扣 D6（有缺口不满分，核心弹窗 ≤ 6 分）</li>
         <li>AI 按 defaults 第 4 节维度逐项打分 + 扣分理由 → <b>评分草案</b></li>
         <li>明确告知：「这是 AI 初评，分数由你确认」；N/A 折算（第 4 节规则）需用户核对</li>
         <li>准入结论对照第 5 节分数线给建议；一票否决检查结果逐条列出</li>
@@ -237,6 +239,7 @@
         <li>对照 defaults 第 10 节核对 8 项全局资产齐全性</li>
         <li>对照 <code>manifest.md</code> 迭代列表核对各迭代目录存在性、<code>prd.md</code> / <code>decisions.md</code> 齐全</li>
         <li>文件头模板标识与 required 清单 → 必备章节（<code>prd check</code> 自动核对）</li>
+        <li><b>交互实体 ↔ 原型覆盖</b>：模块 10 每个页面/弹窗/弹层/抽屉小节须有 prototype/ 链接或标「无原型」（prd check 自动核对）</li>
         <li>表格结构：表尾空占位行 / 表格中间空行 / 留痕时间异常（晚于系统时间 / 未升序 / 连续 3 行以上同一时间）一律计异常</li>
       </ol>
     </div>
@@ -370,7 +373,7 @@
   <div class="card">
     <table>
       <tr><th>版本</th><th>日期</th><th>类型</th><th>一句话增量</th></tr>
-      <tr><td>v0.5.4</td><td>2026-12-15</td><td>维护机制</td><td>流程本体无变化（沿用 v0.5.2 图）；流程图留存：docs/flow 快照 + README 流程图节 + preflight 断言 + 指纹锁 + <code>prd fingerprint</code> + HTML 全展开版</td></tr>
+      <tr><td>v0.5.5</td><td>2026-12-15</td><td>维护机制</td><td>流程本体无变化（沿用 v0.5.2 图）；流程图留存：docs/flow 快照 + README 流程图节 + preflight 断言 + 指纹锁 + <code>prd fingerprint</code> + HTML 全展开版</td></tr>
       <tr><td>v0.5.2</td><td>2026-12-15</td><td>基线</td><td>流程图留存起点：任务判定 → 能力零~五 全图 + 决策分级留痕红线 + install·update·rollback·mirror·preflight</td></tr>
     </table>
     <p class="sub">更早版本（v0.2 ~ v0.5.1）不回填，追溯看 <code>skills/prd-workspace/CHANGELOG.md</code>。</p>
@@ -378,7 +381,7 @@
 </div></details>
 
 <footer>
-  本文件 = 当前快照 v0.5.4 的 HTML 按需展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
+  本文件 = 当前快照 v0.5.5 的 HTML 按需展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
 </footer>
 </div>
 </body>

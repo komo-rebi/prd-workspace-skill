@@ -9,7 +9,7 @@
  * mirror:    把 skills/prd-workspace/ 镜像到仓库内 .agents/
  * preflight: 推送前静态自检（文件齐全、frontmatter、版本一致、语法、无个人路径、镜像一致）
  * init:      在项目内初始化 requirements/ 数据目录（8 项全局资产 + manifest.md）
- * check:     结构检查（完整性 + 模板标识 + 卫生 + 表格结构）
+ * check:     结构检查（完整性 + 模板标识 + 卫生 + 表格结构 + 交互实体原型覆盖）
  */
 'use strict';
 
@@ -546,6 +546,40 @@ function checkTemplateId(file, lines, issues) {
   }
 }
 
+function checkPrototypeCoverage(file, lines, issues) {
+  const dir = path.dirname(file);
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^##\s*10(\s|\.|、|：|$)/.test(lines[i])) { start = i + 1; break; }
+  }
+  if (start < 0) return;
+  let end = lines.length;
+  for (let i = start; i < lines.length; i++) {
+    if (/^##\s/.test(lines[i])) { end = i; break; }
+  }
+  const ENT = /^###\s*(页面|弹窗|弹层|抽屉|浮层)\s*(P-\d+)\s*/;
+  const heads = [];
+  for (let i = start; i < end; i++) {
+    const m = lines[i].match(ENT);
+    if (m) heads.push({ i, type: m[1], id: m[2], title: lines[i].slice(3).trim() });
+  }
+  for (let k = 0; k < heads.length; k++) {
+    const h = heads[k];
+    const stop = k + 1 < heads.length ? heads[k + 1].i : end;
+    const sec = lines.slice(h.i, stop).join('\n');
+    const refs = sec.match(/prototype\/[^\s`)"'）]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
+    if (!refs.length && !/无原型/.test(sec)) {
+      issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: `交互实体 ${h.type} ${h.id}（${h.title}）无原型链接且未标注「无原型」` });
+      continue;
+    }
+    for (const r of refs) {
+      if (!fs.existsSync(path.join(dir, r))) {
+        issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: `引用的原型文件不存在：${r}` });
+      }
+    }
+  }
+}
+
 function cmdCheck(argv) {
   const p = readArg(argv, '-p') || readArg(argv, '--path') ||
     argv.find((a) => a !== '-p' && a !== '--path' && !a.startsWith('-')) || process.cwd();
@@ -593,6 +627,7 @@ function cmdCheck(argv) {
     checkTables(file, lines, issues);
     checkTimes(file, lines, issues, now);
     if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
+    if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkPrototypeCoverage(file, lines, issues);
   }
 
   issues.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)));
@@ -612,7 +647,7 @@ function cmdCheck(argv) {
       log(`  - ${rel(it.file)}${pos} ${it.type}：${it.msg}`);
     }
   } else {
-    log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过');
+    log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过；交互实体原型覆盖通过');
   }
   log('【建议动作】');
   if (notes.length) {
@@ -640,7 +675,7 @@ function cmdHelp() {
 
 项目内使用：
   prd init [-p <项目路径>]    在项目内初始化 requirements/ 数据目录
-  prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构检查
+  prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构 + 交互实体原型覆盖检查
 
 开发与发版：
   prd mirror                  镜像 skills/prd-workspace/ → 仓库内 .agents/（发版第一步）
