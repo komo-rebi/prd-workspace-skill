@@ -4,6 +4,11 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.4（2026-12-15）
+- **SKILL.md §10.4 新增「渐进式披露」话术原则**：先给结论/目录/摘要，细节按需展开（折叠块或等用户点开/追问），禁止把全部规则、全部字段、全部文件内容一次平铺；用户关注某环节时再展开那一层
+- **流程图页面改为渐进式披露**：`docs/flow/flow-current.html` 默认只展示「一页速览（目录）+ 11 个可点击标题」，其余折叠；README 流程图节主干总图与发版规则收入 `<details>`
+- `docs/flow/flow-v0.5.4.md` 快照本身采用要点在前、细节折叠排版（历史快照 v0.5.2 / v0.5.3 不改，留存保持不可变）
+
 ## v0.5.3（2026-12-15）
 - **建立工作流程图版本留存（`docs/flow/`）**：自 v0.5.2 起每版一份 `flow-v<版本>.md` 快照（基线 v0.5.2：主干总图 + 能力零/二/三/四/五细节图 + 决策留痕红线 + 安装更新维护流程 + 细节表），流程没变就写一行沿用；索引 `docs/flow/README.md`（最新在上），HTML 全展开版 `docs/flow/flow-current.html`
 - **README 新增「工作流程图」节**：Mermaid 主干总图 + 「当前流程图快照：v<版本>」标注 + 索引/HTML 入口 + 发版规则

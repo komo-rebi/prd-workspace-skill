@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.3**（流程本体同 v0.5.2，全图见 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)；v0.5.3 增量为流程图版本留存机制，见 [`docs/flow/flow-v0.5.3.md`](docs/flow/flow-v0.5.3.md)）
+**当前流程图快照：v0.5.4**（本版新增 skill §10.4「渐进式披露」原则，见 [`docs/flow/flow-v0.5.4.md`](docs/flow/flow-v0.5.4.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
