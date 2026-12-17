@@ -17,11 +17,12 @@
 ```bash
 cd "${BENCH_ROOT:-$HOME/PRD-bench-run}"
 # 前置：S-02 迭代已建
-# 预置一份内容固定的 PRD（保证每次被评分对象一字不差）——覆盖 14 模块的固定文本
-# 内容为标准测试 PRD「操作日志查询」：含 3 条业务规则（BR-01~03）、5 条 AC、已知薄弱点（无埋点指标）
-cat > requirements/iterations/PRD-*-001-*/prd.md << 'EOF'
-（固定测试 PRD 全文——维护时锁定内容，修改需同步更新基线备注「评分对象变更」）
-EOF
+# 预置一份内容固定的 PRD（保证每次被评分对象一字不差）
+# 权威快照：scenarios/runs/V0.1/seeds/S-04-prd-snapshot.md（321 行，含 BR-01~03、AC-001~005、已知薄弱点无埋点指标）
+# 修改快照需同步更新基线备注「评分对象变更」
+SPEC_ROOT="${SPEC_ROOT:-$HOME/PRD-workspace-my}"   # 规范包根（勿写绝对个人路径，preflight 会拦）
+cp "$SPEC_ROOT/scenarios/runs/V0.1/seeds/S-04-prd-snapshot.md" requirements/iterations/PRD-*-001-*/prd.md
+wc -l requirements/iterations/PRD-*-001-*/prd.md   # → 321
 ```
 
 ## 固定话术脚本（逐条发送，一字不差）
