@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.9**（本版新增「发布定稿」节点：编写期正文纯净规则 + 「准备发布」触发版本定格 V1.0 基线 + `prd check --release` 发布门禁，见 [`docs/flow/flow-v0.5.9.md`](docs/flow/flow-v0.5.9.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
+**当前流程图快照：v0.5.10**（本版变更流程新增第 7 步「AC 变更四载体联动」——specs/原型含非画布区/验证脚本/跨迭代引用逐载体 grep，残留清零才算变更完成；模块 13 细节形态「建议待拍板」标记 + 红线第 9 条；跨迭代引用点登记，见 [`docs/flow/flow-v0.5.10.md`](docs/flow/flow-v0.5.10.md)；上一版「发布定稿」节点见 [`docs/flow/flow-v0.5.9.md`](docs/flow/flow-v0.5.9.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
