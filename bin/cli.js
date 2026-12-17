@@ -619,9 +619,67 @@ function checkPrototypeCoverage(file, lines, issues) {
   }
 }
 
+let release = false; // --release 模式（cmdCheck 置位，checkProcessTraces 读取）
+
+// 过程痕迹：正文里的讨论过程、确认时间线、来源批注、未定项。
+// 草稿态（默认）：记提醒（notes）；--release：记异常（issues），发布门禁零容忍。
+// 只扫迭代 prd.md，不扫 decisions.md（那是过程留痕的合法位置）。
+const TRACE_PATTERNS = [
+  { re: /摘自|原始手稿|手稿整理稿/, msg: '来源批注（摘自/原始手稿），应只写 decisions.md' },
+  { re: /待完善|待补充|待整理/, msg: '未完成标记，应只写 decisions.md' },
+  { re: /(用户|产品|领导)?已确认[（(]\d{4}-\d{2}-\d{2}/, msg: '确认时间线，正文只留结论不写确认时间' },
+  { re: /本版改为|本期改为|本次改为|相比上版/, msg: '版本间叙述，应只写模块 15 变更记录' },
+  { re: /需产品确认|待讨论|待对齐/, msg: '过程措辞，应只写 decisions.md' },
+  { re: /〈示例[^〉]*〉/, msg: '模板示例残留，发布前删除', releaseOnly: true },
+  { re: /待定|待补|待确认|待填写|待核对|占位/, msg: '未定项，应集中登记模块 15「待定项」表并在发布前清零' },
+];
+function getDocState(lines) {
+  const ver = lines.find((l) => /^\|\s*文档版本\s*\|/.test(l));
+  const st = lines.find((l) => /^\|\s*文档状态\s*\|/.test(l));
+  const verVal = ver ? ver.split('|')[2].trim() : '';
+  const stVal = st ? st.split('|')[2].trim() : '';
+  return {
+    version: (verVal.match(/[Vv]\d+(?:\.\d+)+/) || [''])[0].toUpperCase(),
+    state: stVal,
+    isBaseline: /已发布/.test(stVal),
+  };
+}
+function checkProcessTraces(file, lines, issues, notes) {
+  const doc = getDocState(lines);
+  const isPrd = /prd\.md$/.test(file);
+  let inPending = false, pendingRows = 0;
+  lines.forEach((l, i) => {
+    if (isPrd && /^###?\s*待定项/.test(l)) { inPending = true; return; }
+    if (inPending && /^#{2,3}\s/.test(l)) inPending = false;
+    if (inPending && /^\|\s*[A-Z]+-?\d+/.test(l) && !/\|\s*(已拍板|已关闭|已转遗留)\s*\|?\s*$/.test(l)) pendingRows++;
+    if (!isPrd || /^#{2,3}\s*待定项/.test(l)) return;
+    if (/^\|\s*(编号|项|评审角色|版本|文档版本|文档状态|需求优先级|计划上线时间)\s*\|/.test(l)) return; // 表头与文档信息表另行处理
+    if (/^>\s*(所有交互实体|类型取值|编写期未定内容)/.test(l)) return; // 模板规则说明行，非过程痕迹
+    for (const t of TRACE_PATTERNS) {
+      if (t.re.test(l)) {
+        // 模板示例在编写期允许存在，只在 --release 下计异常
+        if (t.releaseOnly && !release) continue;
+        (release ? issues : notes).push({ file, line: i + 1, type: '过程痕迹', msg: t.msg });
+        break;
+      }
+    }
+  });
+  if (pendingRows > 0) {
+    (release ? issues : notes).push({ file, line: 0, type: '待定项', msg: `模块 15「待定项」表有 ${pendingRows} 项未关闭，发布前需拍板或转遗留问题` });
+  }
+  if (doc.isBaseline) {
+    const ok = /^V\d+\.\d+(\.\d+)?$/.test(doc.version) && !/^V0/.test(doc.version);
+    if (!ok) (release ? issues : notes).push({ file, line: 0, type: '版本', msg: `状态已发布但版本号「${doc.version || '未填'}」不是基线格式（应为 V1.0 / V1.0.x / V1.1）` });
+  }
+  if (release && !doc.version) {
+    issues.push({ file, line: 0, type: '版本', msg: '文档信息表未填「文档版本」，无法发布' });
+  }
+}
+
 function cmdCheck(argv) {
   const p = readArg(argv, '-p') || readArg(argv, '--path') ||
     argv.find((a) => a !== '-p' && a !== '--path' && !a.startsWith('-')) || process.cwd();
+  release = argv.includes('--release');
   const abs = path.resolve(p);
   let reqDir = abs;
   if (path.basename(abs) !== 'requirements') reqDir = path.join(abs, 'requirements');
@@ -667,6 +725,7 @@ function cmdCheck(argv) {
     checkTimes(file, lines, issues, now);
     if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkPrototypeCoverage(file, lines, issues);
+    if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkProcessTraces(file, lines, issues, notes);
   }
 
   issues.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)));
@@ -689,10 +748,24 @@ function cmdCheck(argv) {
     log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过；交互实体原型覆盖通过');
   }
   log('【建议动作】');
-  if (notes.length) {
-    for (const n of notes) log(`  - ${n.file}：${n.msg}`);
-  } else {
+  const traceNotes = notes.filter((n) => n.type === '过程痕迹' || n.type === '待定项' || n.type === '版本');
+  if (traceNotes.length) {
+    log(`  【过程痕迹提醒】${release ? '（--release 模式已计为异常）' : '草稿期允许，发布前需清零（skill 第 6.5 节）'}：`);
+    for (const n of traceNotes.slice(0, 40)) {
+      const pos = n.line ? `:${n.line}` : '';
+      log(`  - ${rel(n.file)}${pos} ${n.msg}`);
+    }
+    if (traceNotes.length > 40) log(`  - ...另外 ${traceNotes.length - 40} 处`);
+  }
+  const otherNotes = notes.filter((n) => n.type !== '过程痕迹' && n.type !== '待定项' && n.type !== '版本');
+  if (otherNotes.length) {
+    for (const n of otherNotes) log(`  - ${n.file}：${n.msg}`);
+  } else if (!traceNotes.length) {
     log('  - 无');
+  }
+  if (release) {
+    log('');
+    log(issues.length ? '【发布门禁】未通过：存在异常，先定稿再发布（skill 第 6.5 节第 2 步）' : '【发布门禁】通过：零异常，可进正文净化与版本定格（skill 第 6.5 节第 3~4 步）');
   }
   if (issues.length) {
     log('');
@@ -714,7 +787,8 @@ function cmdHelp() {
 
 项目内使用：
   prd init [-p <项目路径>]    在项目内初始化 requirements/ 数据目录
-  prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构 + 交互实体原型覆盖检查
+  prd check [path]            结构完整性 + 模板标识 + 卫生 + 表格结构 + 交互实体原型覆盖检查（过程痕迹草稿态只提醒）
+  prd check --release [path]  发布门禁：过程痕迹/待定项/版本格式零容忍，skill 6.5「准备发布」第 2 步用
 
 开发与发版：
   prd mirror                  镜像 skills/prd-workspace/ → 仓库内 .agents/（发版第一步）
