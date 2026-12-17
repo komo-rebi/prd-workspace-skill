@@ -566,6 +566,10 @@ function checkPrototypeCoverage(file, lines, issues) {
     if (m) heads.push({ i, type: m[1], id: m[2], title: lines[i].slice(3).trim() });
   }
   const listRows = new Map();
+  const secText = lines.slice(start, end).join('\n');
+  if (/无\s*UI\s*交互实体|模块\s*10\s*不适用/.test(secText)) {
+    return; // 无 UI 需求豁免：不建清单、不出原型（MCP/纯后端类需求）
+  }
   for (const i of subHeads) {
     if (!/^###\s*交互实体清单/.test(lines[i])) continue;
     let j = i + 1;
@@ -597,9 +601,7 @@ function checkPrototypeCoverage(file, lines, issues) {
           issues.push({ file, line: row.line, type: '原型覆盖', msg: '清单 ' + id + ' 引用的原型文件不存在：' + r });
         }
       }
-      if (/已有原型/.test(row.status) && !headIds.has(id)) {
-        issues.push({ file, line: row.line, type: '原型覆盖', msg: '清单 ' + id + ' 标「已有原型」但模块 10 无对应交互小节' });
-      }
+      // 台账化形态（模块 10 只留清单+链接、无小节）兼容：不再要求「已有原型」对应交互小节，文件实存检查已覆盖
     }
   }
   for (const h of heads) {

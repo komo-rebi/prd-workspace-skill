@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.10**（本版变更流程新增第 7 步「AC 变更四载体联动」——specs/原型含非画布区/验证脚本/跨迭代引用逐载体 grep，残留清零才算变更完成；模块 13 细节形态「建议待拍板」标记 + 红线第 9 条；跨迭代引用点登记，见 [`docs/flow/flow-v0.5.10.md`](docs/flow/flow-v0.5.10.md)；上一版「发布定稿」节点见 [`docs/flow/flow-v0.5.9.md`](docs/flow/flow-v0.5.9.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
+**当前流程图快照：v0.5.11**（本版为模板内容变更，流程本体沿用：撤 PRD 模块 09——业务对象/状态机/业务约束统一登记 globals/domain-model.md；模块 10 无 UI 豁免——MCP/纯后端需求标「模块 10 不适用」，check 豁免原型覆盖，见 [`docs/flow/flow-v0.5.11.md`](docs/flow/flow-v0.5.11.md)；上一版「四载体联动」节点见 [`docs/flow/flow-v0.5.10.md`](docs/flow/flow-v0.5.10.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>

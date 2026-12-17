@@ -4,6 +4,14 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.11（2026-12-17）
+- **撤章 + 无 UI 条件化（defaults V1.9，模板 prd v1.3）**：
+  - PRD 撤模块 09「业务对象与数据要求」：业务对象/状态机/数据业务约束统一登记 `globals/domain-model.md`（唯一登记处），字段级业务约束可同步迭代 `tech-design.md`；必备模块 14→13，编号不重排（09 缺号留痕）。同步 SKILL.md 编写指引、DoR 第 6 项来源、ddd 参考定位、示例话术。
+  - 模块 10 无 UI 豁免：MCP 服务/纯后端/纯接口需求写一行「本需求无 UI 交互实体（模块 10 不适用）」，`prd check` 自动豁免原型覆盖检查；D6 标 N/A 折算；能力六无 UI 不触发；DoR 第 7 项无 UI 标 N/A。同步 check-list.md。
+  - `prd check` 兼容模块 10 台账化形态（001 V1.24 / 002 V1.6 先例）：删「清单标已有原型但无对应小节」反向检查（台账只留清单+链接，文件实存检查已覆盖）。
+  - 修正 defaults.md 头部版本号（V0.6→V1.9，此前未随变更记录同步）。
+  - 来源：用户拍板「prd 只留产品需求说明」（hb-ultra 001~004 已按此口径删章）+ MCP 类需求实战（知识库 PRD-2026-001-pkb-mcp）。
+
 ## v0.5.10（2026-12-17）
 - **筛选口径事故复盘修订（defaults V1.8，素材：hb-ultra 需求设计空间 _tmp/skill优化素材-筛选口径事故-2026-12-17.md）**：
   - **AC 变更四载体联动**（SKILL.md 4.2 新增第 7 步）：AC 删号/改号/改口径时必做——① specs 切片 ② prototype 低保真画布+图例/角标/版本说明头/页脚等非画布区 ③ 高保真实现与验证脚本 ④ 其他迭代 PRD 交叉引用（按引用点清单）；逐载体 grep 编号与关联关键词，残留清零才算变更完成；旧口径关键词登记废止词表供终扫（实案：AC-152/156 删号后 specs/lofi 图例/hifi 断言全漏联动）
@@ -92,3 +100,11 @@
 - **修 defaults.md 第 1 节安装目标路径笔误**：`~/.pi/agent/skills/prd-workspace-my/` → `~/.pi/agent/skills/prd-workspace/`
 - **场景集种子路径参数化**：种子里的本机盘符路径改为 `$BENCH_ROOT`（默认 `$HOME/PRD-bench-run`）与 `$PRD_REPO`（规范包仓库根），去掉本机个人路径
 - **新增 S-08 老迭代增量变更场景**（同步核对 + 本期跳过复核）；`references/check-list.md` 补结构检查清单；`baselines.md` 记量规变更
+
+## v0.5.1（2026-12-17）
+- **V0.10 修订（来源：V0.3 跑分，scenarios/runs/V0.3/）**
+  - R1 skill 第 8 节 issue 闭环新增第 7 条「跳过项门禁口径确认」：跳过涉及 P0 切片 TC 覆盖必须显式提示门禁不可达成并交用户裁决，禁止把终态口径更新说成流程自动行为（修复 V0.2 发现丢失，S-07-Q-05）
+  - R2 skill 第 8 节前置判断后新增「功能点显性化（计数环节必做）」：占位/无 AC 功能点计数时逐个显性列出，禁止在计数或阈值分流环节静默消化（#14 前移，V0.2/V0.3 双复现）
+  - R3 AI 红线新增第 10 条「模板标识绑定文件类型（新建也必须带）」+ atomic-slice-spec 第四节补切片文件头标识要求（修复 S-06-A-03 / S-07-A-01 两处断言 Fail）
+  - R4 skill 4.2 同步核对的「本期跳过复核」从长句尾独立成第 7 条 + 复核结论强制留痕（含「无交叉」）——条文原已存在但埋在长句尾且无留痕要求，S-08 两轮执行滑落
+- 修正 runs/V0.3/REVISIONS-V0.3.md R4 定性：条文已存在，属执行失败而非缺失
