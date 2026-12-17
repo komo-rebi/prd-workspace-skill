@@ -273,7 +273,7 @@ function cmdPreflight() {
   const bad = [];
   const must = [
     'SKILL.md', 'defaults.md', 'CHANGELOG.md',
-    'templates/prd-template.md', 'templates/decisions-template.md',
+    'templates/prd-template.md', 'templates/tech-design-template.md', 'templates/decisions-template.md',
     'templates/issues-template.md', 'templates/slice-template.md', 'templates/scenario-template.md',
     'references/check-list.md', 'references/release-check.md',
     'references/atomic-slice-spec.md', 'references/domain-driven-design.md', 'references/prd-template.md',

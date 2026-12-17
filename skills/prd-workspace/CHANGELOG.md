@@ -4,6 +4,17 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.8（2026-12-17）
+- **结构性拆分：PRD 模块 09 瘦身为「业务对象与数据要求」，研发内容移出 PRD 基线**
+  - 背景：实战发现 PRD 模块 09（原「数据与领域模型定义」）引导产品写实体/聚合/字段类型，实际产出已出现「结构化主数据存关系型数据库」这类技术决策进 PRD 基线，AI 编码按切片直接实现，约束研发设计空间，违反 README 自身责任边界原则
+  - `templates/prd-template.md` 模块 09 重写（模板 v1.0→v1.1）：9.1 业务对象（含关键不变量引用 BR）、9.2 业务状态机、9.3 数据业务约束（必填/取值/校验，删「类型」列）；头部加硬约束「表结构、字段类型、索引、聚合落码、存储选型由研发产出，PRD 不预设」
+  - 新增 `templates/tech-design-template.md`：研发数据设计文档（PRD 业务输入引用 / 代码领域模型 / 表结构 / 与全局模型关系 / 变更记录），技术评审后生效，数据结构变更落在本文档、不回写 PRD 基线；`prd check` 模板标识核对兼容
+  - `SKILL.md`：§4.1 新建迭代同步初始化 tech-design.md；§4.2 同步核对④改「09 业务对象与数据要求」；§6.1 模块 09 引导重写（只写业务层，AI 草案出现技术描述时提示迁出并留痕）；§5.1/§7/§10.2/红线 3 同步措辞；C2 收窄为业务对象概念层，落码调整归技术评审
+  - `defaults.md` 第 1/3/7/8/11.2/12 节同步：迭代文件补 tech-design.md、模块清单改名、DoR 第 6 项改「关键业务对象、数据业务约束及状态变化」、数据结构变更行补落点、C2 收窄；版本史 V1.6
+  - `references/domain-driven-design.md` 拆双视角：产品建模步骤（只业务层）+ 新增研发设计步骤；`references/check-list.md`、`references/prd-template.md` 同步；`templates/globals/domain-model.md` 补责任边界（归属聚合填建议值，技术归属以 tech-design.md 为准）
+  - `README.md` §4.4 改「业务对象与技术设计分层」、模块表/变更表/目录树同步；`bin/cli.js` preflight 必备文件清单补 tech-design-template.md
+  - 存量迭代不迁移：prd check 按文件自身标识核对，老 PRD（v1.0 标识）继续可通过；新迭代按新模板走
+
 ## v0.5.7（2026-12-16）
 - **实战补漏：交互实体清单表本身也变成必检项**（实战发现：弹窗补齐后 PRD 模块 10 仍没有清单表，旧 `prd check` 不会报）
   - `bin/cli.js` `checkPrototypeCoverage()` 升级：① 模块 10 缺「交互实体清单」表 → 报异常；② 小节标题正则扩展识别 提示层/轻提示/气泡/悬浮卡片；③ 清单行状态「待核对/待定/待补」→ 报异常；④ 清单 ↔ 小节双向核对（小节实体未列入清单 / 清单标已有原型但无小节 / 清单文件不存在）；⑤ 每个实体小节边界改为下一个 ### 标题，避免误扫
