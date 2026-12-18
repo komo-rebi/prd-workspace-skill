@@ -162,7 +162,16 @@ function mirrorAgents() {
   return true;
 }
 
-function cmdMirror() {
+function cmdMirror(argv = []) {
+  // 防覆盖闸（2026-12-18 事故：.agents 镜像里未提交的 V1.10 修改被 mirror 盖回 V1.9）：镜像目录有未提交改动时拒绝，除非 --force
+  const agDir = path.join(pkgRoot, '.agents', 'skills', 'prd-workspace');
+  if (fs.existsSync(agDir) && !argv.includes('--force')) {
+    const st = spawnSync('git', ['status', '--porcelain', '--', '.agents/skills/prd-workspace'], { cwd: pkgRoot, encoding: 'utf8' });
+    const dirty = (st.stdout || '').split('\n').filter(Boolean);
+    if (dirty.length) {
+      die(`.agents/skills/prd-workspace 有 ${dirty.length} 个未提交改动，mirror 会用 skills/ 覆盖它们：\n  ${dirty.slice(0, 5).join('\n  ')}${dirty.length > 5 ? '\n  …' : ''}\n  先处理（git add/commit 或 git stash）；确认要丢弃再加 --force。`);
+    }
+  }
   if (!mirrorAgents()) die('仓库内无 .agents/skills/：先执行 npx skills add komo-rebi/prd-workspace-skill');
   log(`已镜像 ${skillVersion(LOCAL) || '未知'} → .agents/skills/prd-workspace（${walkSkill(LOCAL).length + 1} 个文件）`);
 }
@@ -812,7 +821,7 @@ const cmd = argv[0];
 
 switch (cmd) {
   case 'install': cmdInstall(argv.slice(1)); break;
-  case 'mirror': cmdMirror(); break;
+  case 'mirror': cmdMirror(argv.slice(1)); break;
   case 'fingerprint': cmdFingerprint(); break;
   case 'update': cmdUpdate(argv.slice(1)); break;
   case 'status': cmdStatus(argv.slice(1)); break;
