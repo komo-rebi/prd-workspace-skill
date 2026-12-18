@@ -1,390 +1,410 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>prd-workspace 工作流程图 · 当前快照 v0.5.11</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>需求设计工作流节点图 · 当前快照 v0.5.13</title>
 <style>
-  :root {
-    --bg: #f7f8fa; --card: #ffffff; --line: #e3e6ec; --line-strong: #c9ced8;
-    --text: #1f2430; --muted: #6b7280; --accent: #4f46e5; --accent-soft: #eef0ff;
-    --green: #1b7f4b; --green-soft: #e8f6ee; --amber: #8a6100; --amber-soft: #fdf3d7;
-    --red: #a3261b; --red-soft: #fdecea; --gray-soft: #f1f2f5; --radius: 10px;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 14px/1.65 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-  header h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .01em; }
-  header p { margin: 4px 0; color: var(--muted); }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--muted); margin: 0 6px 4px 0; }
-  .pill.accent { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  section { margin-top: 24px; }
-  h2 { font-size: 16px; margin: 0 0 14px; padding-left: 10px; border-left: 3px solid var(--accent); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
-  .grid { display: grid; gap: 12px; }
-  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (max-width: 820px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
-  h3 { font-size: 14px; margin: 0 0 8px; }
-  h4 { font-size: 13px; margin: 10px 0 4px; }
-  .sub { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
-  ul.tight { margin: 6px 0 0; padding-left: 18px; }
-  ul.tight li { margin: 2px 0; }
-  .k { color: var(--accent); font-weight: 600; }
-  code { background: var(--gray-soft); padding: 0 4px; border-radius: 4px; font-size: 12.5px; }
-  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
-  .node { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font-size: 13px; }
-  .node b { display: block; margin-bottom: 2px; }
-  .node small { color: var(--muted); }
-  .arw { color: var(--line-strong); font-size: 18px; padding: 0 2px; }
-  .node.warn { border-color: #e7cf8e; background: var(--amber-soft); }
-  .node.red { border-color: #e3b1ab; background: var(--red-soft); }
-  .node.ok { border-color: #b7d7c5; background: var(--green-soft); }
-  .node.new { border-color: #2e7d32; background: #e8f5e9; }
-  .steps { display: flex; flex-direction: column; gap: 8px; }
-  .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
-  .step .num { width: 26px; height: 26px; border-radius: 99px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; margin-top: 2px; }
-  .step .body { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
-  .tag { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 99px; border: 1px solid; margin-left: 6px; vertical-align: 1px; }
-  .tag.r { color: var(--green); border-color: #b7d7c5; background: var(--green-soft); }
-  .tag.c { color: var(--amber); border-color: #e7cf8e; background: var(--amber-soft); }
-  .tag.x { color: var(--red); border-color: #e3b1ab; background: var(--red-soft); }
-  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: var(--gray-soft); font-weight: 600; }
-  .loop { font-size: 12.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--line-strong); margin: 4px 0 0 2px; }
-  details.sec { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-  details.sec > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 10px; user-select: none; }
-  details.sec > summary::-webkit-details-marker { display: none; }
-  details.sec > summary::before { content: "▸"; color: var(--accent); font-size: 13px; transition: transform .15s; flex: none; }
-  details.sec[open] > summary::before { transform: rotate(90deg); }
-  details.sec > summary h2 { border-left: 0; padding-left: 0; margin: 0; font-size: 14.5px; }
-  details.sec > summary .hint { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 400; }
-  details.sec[open] > summary { border-bottom: 1px solid var(--line); }
-  details.sec .inner { padding: 14px 16px; }
-  details.sec .inner > section { margin-top: 0; }
-  details.sec details { margin: 10px 0; }
-  details.sec details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
-  nav.toc { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
-  nav.toc a { text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; }
-  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
-  footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #0f172a; color: #1e293b; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; line-height: 1.45; }
+  #top { position: fixed; top: 0; left: 0; right: 0; height: 38px; background: #111827; display: flex; align-items: center; gap: 6px; padding: 0 16px; z-index: 20; border-bottom: 1px solid #1f2937; }
+  #top .ttl { color: #94a3b8; font-size: 12px; margin-right: 10px; white-space: nowrap; }
+  #top .ly { font-size: 11px; color: #cbd5e1; padding: 3px 10px; border-radius: 11px; background: #1f2937; cursor: pointer; border: 1px solid transparent; white-space: nowrap; transition: .15s; }
+  #top .ly:hover { background: #334155; }
+  #top .ly.on { color: #fff; border-color: currentColor; background: #0f172a; }
+  #deck { position: fixed; top: 38px; left: 0; right: 0; bottom: 46px; }
+  .slide { position: absolute; inset: 0; padding: 14px 18px 10px; display: flex; flex-direction: column; opacity: 0; transform: translateX(24px); transition: opacity .22s, transform .22s; pointer-events: none; overflow: hidden; }
+  .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+  .sh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; flex: none; }
+  .sh h2 { font-size: 18px; color: #f1f5f9; }
+  .sh .sub { font-size: 11.5px; color: #94a3b8; }
+  .sh .lead { font-size: 11.5px; color: #cbd5e1; margin-left: auto; text-align: right; }
+  .note { font-size: 11px; color: #94a3b8; margin-top: 6px; flex: none; }
+  /* 类型色 */
+  .ty-ai { --c: #c084fc; } .ty-tool { --c: #38bdf8; } .ty-code { --c: #94a3b8; } .ty-human { --c: #fb923c; }
+  .tb { display: inline-block; font-size: 10.5px; padding: 1px 8px; border-radius: 8px; color: #fff; background: var(--c); white-space: nowrap; }
+  /* 图例 */
+  .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: #cbd5e1; }
+  .legend .li { display: flex; align-items: center; gap: 5px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+  /* 总览泳道 */
+  .ovw { flex: 1; display: grid; grid-template-rows: auto auto auto; gap: 8px; min-height: 0; align-content: space-evenly; }
+  .row { display: grid; gap: 8px; min-height: 0; align-items: stretch; }
+  .lane { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 7px 10px 9px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .lane .lt { font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .lane .lt:hover { text-decoration: underline; }
+  .lane .lt .cnt { font-size: 10.5px; color: #64748b; font-weight: normal; }
+  .lane .chips { display: flex; gap: 5px; flex: 1; min-height: 0; }
+  .chip { flex: 1 1 0; min-width: 0; min-height: 84px; background: #0f172a; border: 1px solid #334155; border-left: 3px solid var(--c); border-radius: 6px; padding: 5px 6px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; justify-content: flex-start; transition: .15s; overflow: hidden; }
+  .chip:hover { background: #334155; border-color: #fff; transform: translateY(-2px); }
+  .chip .id { font-size: 10px; color: var(--c); font-weight: bold; font-family: Consolas, monospace; }
+  .chip .nm { font-size: 11.5px; color: #e2e8f0; line-height: 1.25; font-weight: bold; }
+  .chip .sn { font-size: 10px; color: #94a3b8; line-height: 1.3; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .chip .mk { font-size: 9px; color: #94a3b8; margin-top: auto; white-space: nowrap; }
+  .chip.ty-human .nm { color: #fed7aa; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: #475569; font-size: 22px; }
+  /* 阶段页：纵向流程 */
+  .flow { flex: 1; display: flex; flex-direction: column; gap: 0; min-height: 0; overflow: hidden; justify-content: center; }
+  .grp { display: flex; flex-direction: column; }
+  .node { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--c); border-radius: 8px; padding: 3px 12px; display: grid; grid-template-columns: 150px 1fr 300px; gap: 12px; align-items: center; cursor: pointer; transition: .15s; }
+  .node:hover { border-color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); transform: translateX(3px); }
+  .node .n1 { display: flex; flex-direction: column; gap: 2px; }
+  .node .n1 .id { font-size: 12px; font-weight: bold; color: var(--c); font-family: Consolas, monospace; }
+  .node .n1 .nm { font-size: 13.5px; font-weight: bold; color: #0f172a; }
+  .node .n2 { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #334155; min-width: 0; }
+  .node .n2 .io { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; }
+  .node .n2 .io b { color: #0369a1; margin-right: 2px; } .node .n2 .io.o b { color: #16a34a; }
+  .node .n2 .ar { color: #94a3b8; flex: none; }
+  .node .n3 { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .node .n3 .b { font-size: 10px; padding: 1px 7px; border-radius: 8px; border: 1px solid; white-space: nowrap; }
+  .node .n3 .b.h { background: #ffedd5; color: #c2410c; border-color: #fdba74; } .node .n3 .b.h.no { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+  .node .n3 .b.s { background: #ecfdf5; color: #047857; border-color: #a7f3d0; } .node .n3 .b.s.no { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+  .node .n3 .b.st { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+  .edge { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 0 0 0 24px; align-items: center; }
+  .edge > div { display: flex; align-items: center; gap: 6px; }
+  .edge .ar { color: #64748b; font-size: 13px; line-height: 1; }
+  .edge .cond { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .edge .cond k { color: #fbbf24; }
+  .grp + .grp { margin-top: 8px; }
+  .grp .gh { font-size: 11px; color: var(--c); font-weight: bold; letter-spacing: 1px; margin: 0 0 4px 4px; }
+  /* 分支页 */
+  .brs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; min-height: 0; align-content: center; }
+  .br { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .br h3 { font-size: 13px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+  .br h3 .r { font-size: 10.5px; color: #64748b; font-weight: normal; }
+  .br .chips { flex-direction: column; gap: 4px; }
+  .br .chip { flex: none; min-height: 0; padding: 4px 7px; }
+  .br .chip .nm { font-size: 11.5px; }
+  .br .chip .sn { -webkit-line-clamp: 1; margin-top: 1px; }
+  .br .chip .mk { margin-top: 1px; }
+  .br .chip .id { display: inline; margin-right: 6px; }
+  .br .chip { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'id mk' 'nm nm' 'sn sn'; }
+  .br .chip .id { grid-area: id; } .br .chip .mk { grid-area: mk; } .br .chip .nm { grid-area: nm; } .br .chip .sn { grid-area: sn; }
+  /* 表 */
+  .tblwrap { flex: 1; overflow: auto; min-height: 0; background: #f8fafc; border-radius: 10px; border: 1px solid #cbd5e1; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+  table.t th, table.t td { border: 1px solid #e2e8f0; padding: 4px 7px; text-align: left; vertical-align: top; }
+  table.t th { background: #e2e8f0; color: #0f172a; position: sticky; top: 0; }
+  table.t tr { cursor: pointer; } table.t tbody tr:hover { background: #eef2ff; }
+  table.t td.id { font-family: Consolas, monospace; font-weight: bold; color: var(--c); white-space: nowrap; }
+  /* hud */
+  #hud { position: fixed; bottom: 0; left: 0; right: 0; height: 46px; background: #111827; border-top: 1px solid #1f2937; display: flex; align-items: center; padding: 0 16px; gap: 12px; z-index: 20; }
+  #hud button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  #hud button:hover { background: #334155; }
+  #hud .pg { color: #cbd5e1; font-size: 12px; min-width: 60px; text-align: center; }
+  #hud .hint { color: #64748b; font-size: 11px; margin-left: auto; }
+  #hud .bar { flex: 1; height: 4px; background: #1f2937; border-radius: 2px; overflow: hidden; max-width: 300px; }
+  #hud .bar i { display: block; height: 100%; background: #3b82f6; transition: width .2s; }
+  /* overlay */
+  #ov { position: fixed; inset: 0; background: rgba(2,6,23,.78); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 30; }
+  #ov.on { display: flex; }
+  #ovp { width: min(1220px, 95vw); max-height: 90vh; background: #f8fafc; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #ovh { background: #0f172a; color: #f1f5f9; padding: 12px 18px; display: flex; align-items: center; gap: 12px; }
+  #ovid { font-family: Consolas, monospace; font-weight: bold; font-size: 16px; color: var(--c); }
+  #ovt { font-size: 16px; font-weight: bold; } #ovr { font-size: 11.5px; color: #94a3b8; }
+  #ovx { margin-left: auto; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 12px; }
+  #ovb { display: grid; grid-template-columns: 1fr 1fr 1.2fr; overflow: auto; }
+  #ovb > div { padding: 14px 16px; border-right: 1px solid #e2e8f0; }
+  #ovb > div:last-child { border-right: none; }
+  .kv { margin-bottom: 12px; }
+  .kv h4 { font-size: 11px; letter-spacing: 2px; margin-bottom: 4px; color: #0f172a; }
+  .kv .v { font-size: 12.5px; color: #334155; line-height: 1.55; }
+  .kv .v.in { color: #0369a1; } .kv .v.out { color: #16a34a; }
+  .prompt { background: #fff; }
+  .prompt h4 { color: #7e22ce; }
+  .prompt .q { font-size: 12.5px; color: #1e293b; border-left: 3px solid #c084fc; padding: 4px 10px; margin: 6px 0; background: #faf5ff; line-height: 1.6; }
+  .prompt .ref { font-size: 10.5px; color: #7e22ce; font-weight: bold; }
+  .prompt .code { font-family: Consolas, monospace; font-size: 11px; color: #15803d; background: #f0fdf4; border-left: 3px solid #16a34a; padding: 6px 10px; margin: 6px 0; white-space: pre-wrap; line-height: 1.5; }
+  .prompt .codeh { font-size: 10.5px; color: #15803d; font-weight: bold; }
+  .term { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border: 2px dashed #4ade80; border-radius: 10px; color: #4ade80; font-weight: 700; font-size: 16px; background: rgba(74, 222, 128, .06); }
+  .term small { color: #94a3b8; font-weight: 400; font-size: 10.5px; line-height: 1.5; text-align: center; }
+  .gb { display: inline-block; font-size: 9.5px; font-weight: bold; color: #0f172a; background: linear-gradient(90deg, #fde68a, #fbbf24); border-radius: 3px; padding: 0 4px; margin-left: 4px; font-family: Consolas, monospace; vertical-align: middle; }
+  .node.ty-g { box-shadow: 0 0 0 2px #fbbf24 inset; }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>prd-workspace 工作流程图</h1>
-  <p><span class="pill accent">当前快照 v0.5.11</span><span class="pill">2026-12-17</span><span class="pill">流程本体同 v0.5.2</span><span class="pill">v0.5.4 增：渐进式披露 · v0.5.7 增：原型覆盖核对 · v0.5.8 增：模块 09 拆分 · v0.5.9 增：发布定稿机制 · v0.5.10 增：四载体联动 + 细节拍板 · v0.5.11 改：撤模块 09 + 无 UI 豁免</span><span class="pill">基线 v0.5.2</span><span class="pill">HTML 按需展开版</span></p>
-  <p class="sub">细枝末节全展开：每条闸门 / 产物 / 决策分级 / 状态机 / 条款锚点。权威文本：<code>skills/prd-workspace/SKILL.md</code> + <code>defaults.md</code>；版本快照：<code>docs/flow/flow-v&lt;版本&gt;.md</code>。</p>
-</header>
+<div id="top"><span class="ttl">需求设计工作流节点图</span></div>
+<div id="deck">
 
-<details class="sec" id="overview" open><summary><h2>一页速览（目录）</h2><span class="hint">总览</span></summary><div class="inner">
-  <div class="card">
-    <p style="margin:0">一条主线：<b>任务快速判定 §0</b> → <b>能力零 初始化 §1</b> → <b>能力一 定位 §2</b> + <b>能力二 公共材料 §3</b> → <b>能力三 新建/变更 §4</b> → <b>编写 §6.1 · 评分 §6.2 · 准入 DoR §6.3</b> → <b>能力五 拆解·验证·修复循环 §8</b>。</p>
-    <p class="sub" style="margin-top:6px">贯穿全程：决策分级 §5（R1~R4 直接执行 / C1~C5 先问用户）、留痕 §5.2、§11 七条 AI 红线。<b>以下是目录：点击展开任意一块看细节，不展开不影响阅读。<br/><b>输出原则（skill §10.4 · 本版新增）：渐进式披露</b> —— 先给结论、目录或摘要，细节按需展开；用户关注某环节时再展开那一层。</b></p>
-  </div>
-  <nav class="toc">
-    <a href="#s1">一、任务快速判定</a><a href="#s2">二、能力零 初始化</a><a href="#s3">三、能力一 定位</a><a href="#s4">四、能力二 公共材料</a><a href="#s5">五、能力三 新建/变更</a><a href="#s6">六、编写·评分·准入</a><a href="#s7">七、能力四 结构检查</a><a href="#s8">八、能力五 拆解·验证·修复</a><a href="#s9">九、分级·留痕·红线</a><a href="#s10">十、安装/更新/发版</a><a href="#s11">十一、版本留存索引</a>
-  </nav>
-</div></details>
+<section class="slide" data-l="ov" id="p-ov">
+  <div class="sh"><h2>主干：从「开始需求设计」到「研发可开发」，51 步 · 5 道门禁评分卡 <span class="sub">当前快照 v0.5.13（defaults V1.11）</span></h2><span class="sub">每格一步 · 点格看输入/输出/状态/跳过/人决策/提示词原文 · 点泳道标题放大</span></div>
+  <div class="legend" id="lg"></div>
+  <div class="ovw" id="ovw"></div>
+  <div class="note">🧠 AI 推理 = 模型在想，无工具调用，不可审计 · 🔧 工具执行 = read/write/edit/bash，AI 决定做、机械执行 · ⚙️ 代码逻辑 = prd check 正则，零模型 · 👤 人工 = AI 停下等你</div>
+</section>
 
+<section class="slide" data-l="P1" id="p-P1">
+  <div class="sh"><h2>能力零 · 初始化</h2><span class="sub" id="sub-P1"></span><span class="lead">每次流程第一步 · requirements/ 不存在才建</span></div>
+  <div class="flow" id="flow-P1"></div>
+  <div class="note">这一段几乎没有业务判断：检测、复制模板、登记、汇报。唯一的「人」是产品名。</div>
+</section>
 
-<details class="sec" id="s1"><summary><h2>一、入口：任务快速判定（SKILL.md §0）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="card">
-    <table>
-      <tr><th>用户说的话（示例）</th><th>任务类型</th><th>执行路径</th></tr>
-      <tr><td>「开始需求设计」「建个新需求」「新开一个迭代」</td><td>新需求</td><td>能力零 → 一 → 二 → 三（4.1）→ 编写辅助</td></tr>
-      <tr><td>「完善 PRD-2026-001」「改一下 XX 需求的规则」</td><td>老迭代完善</td><td>能力零 → 一（定位老迭代）→ 二 → 变更流程（4.2）</td></tr>
-      <tr><td>「检查一下需求目录」「结构检查」</td><td>结构检查</td><td>能力零 → 四（§7）</td></tr>
-      <tr><td>「给这份 PRD 打分」</td><td>质量评分</td><td>能力零 → 评分支持（§6.2）→ 准入 DoR（§6.3）</td></tr>
-      <tr><td>「拆切片」「画原型」「验证覆盖率」「统计覆盖率」</td><td>开发期</td><td>能力零 → 五（§8，需先完成 ⑤研发准入 建立基线）</td></tr>
-      <tr><td>意图不明</td><td>—</td><td class="warn">先问清：新建需求 / 完善已有需求 / 检查现有结构</td></tr>
-    </table>
-    <p class="sub">判定结果与依据必须记入本次会话留痕（§5.2）。</p>
-  </div>
-</div></details>
+<section class="slide" data-l="P2" id="p-P2">
+  <div class="sh"><h2>能力一 · 定位 ＋ 能力二 · 公共材料</h2><span class="sub" id="sub-P2"></span><span class="lead">决定「落在哪、多大」＋「全局资产缺不缺」</span></div>
+  <div class="flow" id="flow-P2"></div>
+  <div class="note">R/C 分级是这一段的核心：AI 查 defaults §11 判 R（直接做）还是 C（停下问）。编写期发现新名词会回到能力二 S13。</div>
+</section>
 
-<details class="sec" id="s2"><summary><h2>二、能力零：初始化（§1，每次流程第一步）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="steps">
-    <div class="step"><div class="num">1</div><div class="body">检测当前项目下 <code>requirements/</code> 是否存在</div></div>
-    <div class="step"><div class="num">2</div><div class="body"><b>不存在 → 执行初始化</b>
-      <div class="flow" style="margin-top:6px">
-        <div class="node">读 <code>defaults.md</code> 第 10 节确认 8 项资产文件名</div><span class="arw">→</span>
-        <div class="node warn"><b>先询问产品名</b><small>禁止编造 / 禁止先生成后补问</small></div><span class="arw">→</span>
-        <div class="node">从 <code>templates/globals/</code> 复制 8 项 → <code>requirements/globals/</code></div><span class="arw">→</span>
-        <div class="node">生成 <code>requirements/manifest.md</code><small>产品名登记用户答复</small></div><span class="arw">→</span>
-        <div class="node">向用户汇报初始化结果（话术 §10.1）</div>
-      </div>
-    </div></div>
-    <div class="step"><div class="num">3</div><div class="body"><b>存在 → 校验齐全性</b>：对照 <code>defaults.md</code> 第 10 节逐项核对 8 项资产；缺失项转入能力二补建流程，不阻塞主任务时先记录、按分级决策处理</div></div>
-    <div class="step"><div class="num">4</div><div class="body">留痕：初始化属 <span class="tag r">R2</span>（可直接执行），在 <code>manifest.md</code> 变更记录中登记</div></div>
-  </div>
-</div></details>
+<section class="slide" data-l="P3" id="p-P3">
+  <div class="sh"><h2>能力三 · 迭代定位 ＋ 编写</h2><span class="sub" id="sub-P3"></span><span class="lead">建目录 → 逐模块问答 → 写盘 → 交互实体清单 → 低保真 → 话术清单 → prd check → G1</span></div>
+  <div class="flow" id="flow-P3"></div>
+  <div class="note">人机交替最密集段：AI 问 → 人答 → AI 写 ≤3~4 模块 → 人确认。无 UI：S24 豁免、S25 / S26 跳过。S26（验证期新增）：原型小字 → copy.md 三选一，待决策 = 0 才过 DoR。</div>
+</section>
 
-<details class="sec" id="s3"><summary><h2>三、能力一：启动与需求定位（§2）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-2">
-    <div class="card">
-      <h3>需求落点三种结果</h3>
-      <ul class="tight">
-        <li><b>全新项目首次需求</b>：manifest 不存在或迭代列表为空 → 先完成能力零初始化 → 建首个迭代</li>
-        <li><b>已有产品的新需求</b>：manifest 存在且不属任何已有迭代 → 新建迭代（转 4.1）</li>
-        <li><b>老迭代完善</b>：用户指明编号或内容明确属某已有迭代 → 定位目录 → 变更流程（4.2）</li>
-      </ul>
-      <h4>判定规则</h4>
-      <ul class="tight">
-        <li>用户明确说编号 → 直接采用，不猜</li>
-        <li>没说编号 → 读 manifest 按内容匹配；唯一迭代 → 向用户确认后定位；多个/没有 → 按新迭代处理</li>
-        <li>留痕：定位结果（新迭代 / 哪个老迭代 / 等级建议）写入该迭代 <code>decisions.md</code></li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>需求等级（L1/L2/L3，defaults 第 2 节）</h3>
-      <div class="flow">
-        <div class="node">对照默认值分级定义给建议</div><span class="arw">→</span>
-        <div class="node warn">命中 AI 强制升级规则？<br/><small>模型决策 / Agent 自主执行 / 工具调用 / 知识库 / 用户数据</small></div><span class="arw">→</span>
-        <div class="node red">命中：最低按专项评审处理，不得归 L1</div>
-      </div>
-      <p class="sub">等级存疑属 <span class="tag c">C4</span> → 问用户。</p>
-    </div>
-  </div>
-</div></details>
+<section class="slide" data-l="P4" id="p-P4">
+  <div class="sh"><h2>拆片 · 切片就绪</h2><span class="sub" id="sub-P4"></span><span class="lead">S28 G1 ≥ 80 即拆，不等基线 · G3 过门才进评分</span></div>
+  <div class="flow" id="flow-P4"></div>
+  <div class="note">以前拆片排在 DoR + 发布之后；现在 S28 G1 ≥ 80 就拆，切片在评分 / DoR / 发布之前就定下来，D8 与 DoR 第 10 项据此核对。</div>
+</section>
 
-<details class="sec" id="s4"><summary><h2>四、能力二：公共材料检查与补建（§3）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="card">
-    <p>时机：每次流程启动必做；编写 PRD 中发现新名词/新规则/新异常时再次触发（回填）。8 项：<code>glossary.md</code>、<code>domain-model.md</code>、<code>exception-catalog.md</code>、<code>interaction-spec.md</code>、<code>business-rules.md</code>、<code>product-background.md</code>、<code>nfr.md</code>、<code>acceptance-standards.md</code>（文件名以 defaults 第 10 节为准）。</p>
-    <div class="flow">
-      <div class="node ok">齐全且无需更新 → 跳过</div>
-      <div class="node">缺失或需更新 · 简单决策 → 对照 defaults 第 11.1 节 R1~R4</div>
-      <div class="node warn">命中 R1~R4 → 直接补建/更新 → 留痕后继续</div>
-      <div class="node warn">复杂决策 → 对照第 11.2 节 C1~C5 → 命中则停下来问用户（话术 §10.2）→ 确认后执行并留痕</div>
-      <div class="node red">铁律：R1~R4 与 C1~C5 冲突一律按复杂处理；每一次自行判断必须留痕，不留痕视为未执行</div>
-    </div>
-  </div>
-</div></details>
+<section class="slide" data-l="P5" id="p-P5">
+  <div class="sh"><h2>评分 ＋ 研发准入 DoR</h2><span class="sub" id="sub-P5"></span><span class="lead">两道机械门禁夹着 G2 / G4 两张评分卡，两次人签字</span></div>
+  <div class="flow" id="flow-P5"></div>
+  <div class="note">AI 只出草案和建议（「建议」措辞是红线）；分数你确认，准入产品/研发签字。DoR 从 13 项增到 14 项，多的一项就是「切片已确认」。</div>
+</section>
 
-<details class="sec" id="s5"><summary><h2>五、能力三：新建迭代（4.1）与老迭代变更（4.2）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-2">
-    <div class="card">
-      <h3>4.1 新建迭代</h3>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><div class="body">分配编号：读 manifest 迭代列表，取下一个 <code>PRD-YYYY-NNN</code>（NNN 三位递增，YYYY 当前年份）</div></div>
-        <div class="step"><div class="num">2</div><div class="body">创建目录 <code>requirements/iterations/PRD-YYYY-NNN-需求名/</code></div></div>
-        <div class="step"><div class="num">3</div><div class="body">初始化文件：<code>templates/prd-template.md</code>→<code>prd.md</code>（带模板标识）、<code>templates/decisions-template.md</code>→<code>decisions.md</code></div></div>
-        <div class="step"><div class="num">4</div><div class="body">登记 manifest：编号 / 需求名 / 状态=编写中 / 等级 / 目录</div></div>
-        <div class="step"><div class="num">5</div><div class="body">进入编写辅助（§6.1）</div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>4.2 老迭代完善（变更流程）</h3>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><div class="body">定位迭代目录，读 <code>prd.md</code> 版本号和状态</div></div>
-        <div class="step"><div class="num">2</div><div class="body">判断变更类型：对照 defaults 第 8 节变更管理规则表（记录即可 / 确认影响 / 重新评审 / 技术评估 / 专项评估+回归 / 重建版本）</div></div>
-        <div class="step"><div class="num">3</div><div class="body">执行：改 <code>prd.md</code>；版本号递增规则（非核心调整 V1.x，业务规则变化 V2.0 并重新评审）</div></div>
-        <div class="step"><div class="num">4</div><div class="body">登记：<code>prd.md</code> 第 14 节变更记录表 + <code>decisions.md</code> 留痕 + manifest 状态更新</div></div>
-        <div class="step"><div class="num">5</div><div class="body">回填检查：新名词/规则/异常走能力二</div></div>
-        <div class="step"><div class="num">6</div><div class="body"><b>同步核对（增量变更必做，留痕写「同步 N/N」）</b>
-          <ul class="tight">
-            <li>① 模块 04 范围、05 功能点　② 06 流程　③ 08 业务规则</li>
-            <li>④ 09 字段与模型　⑤ 10 交互与原型　⑥ 11 异常</li>
-            <li>⑦ 与本次增量相关的非功能项　⑧ 13 验收标准（每个新功能点至少 1 条 AC）　⑨ 14 变更记录</li>
-          </ul>
-          <div class="loop">复核本迭代 <code>decisions.md</code> 全部「本期跳过」：新功能点带来新交互模式或验收原则 → 撤销跳过并回填。<br/>基线变更联动（§8）：V2.0 重新评审后切片清单作废重拆；V1.x 受影响切片单独重拆并标注原因。</div>
-        </div></div>
-      </div>
-    </div>
-  </div>
-</div></details>
+<section class="slide" data-l="P6" id="p-P6">
+  <div class="sh"><h2>发布定稿</h2><span class="sub" id="sub-P6"></span><span class="lead">触发词「准备发布」/「发布更新」· 工作稿 → 基线 → 研发可开发 · G5 卡</span></div>
+  <div class="flow" id="flow-P6"></div>
+  <div class="note">顺序固定，前一步未过不得进下一步。--release 门禁是整条流程唯一「零异常才放行」的硬卡点；S49 现在要核切片 AC diff = 0。S51 之后研发接手：开发期验证（G6/G7）在分支页 V01–V07，不属本流程交付范围。</div>
+</section>
 
-<details class="sec" id="s6"><summary><h2>六、编写辅助（§6.1）· 质量评分（§6.2）· 研发准入 DoR（§6.3）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-3">
-    <div class="card">
-      <h3>§6.1 PRD 编写辅助</h3>
-      <ul class="tight">
-        <li>按 <code>prd.md</code> 模板标识 required 清单逐模块引导补全，每完成一个模块对话确认；每次写盘 ≤3~4 个模块，写完一段落一段</li>
-        <li><b>模块 10 交互实体清单</b>：页面/弹窗/弹层/抽屉逐条一行（编号/类型/名称/原型文件/状态），不得只列页面</li>
-        <li>模块 09 领域模型：提示 DDD（实体/值对象/聚合/领域事件/限界上下文，见 <code>references/domain-driven-design.md</code>）；AI 起草必须标注「草案，需产品确认」</li>
-        <li>模块 11 AI 专项：命中强制升级规则 → 提示必填 AI 专项 8 模块</li>
-        <li>引用规范：全局资产已有的内容写「见 glossary.md #术语名」，不复制正文</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>§6.2 质量评分支持</h3>
-      <ul class="tight">
-        <li><b>原型覆盖硬检查（评分前必做）</b>：实体清单 ↔ prototype 文件 ↔ prd 链接逐条核对，缺口写「覆盖缺口」并扣 D6（有缺口不满分，核心弹窗 ≤ 6 分）</li>
-        <li>AI 按 defaults 第 4 节维度逐项打分 + 扣分理由 → <b>评分草案</b></li>
-        <li>明确告知：「这是 AI 初评，分数由你确认」；N/A 折算（第 4 节规则）需用户核对</li>
-        <li>准入结论对照第 5 节分数线给建议；一票否决检查结果逐条列出</li>
-        <li class="warn"><b>AI 不做准入决策</b>：评分/门禁/验收一律「建议」措辞，禁止断言句，结论由人签字</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>§6.3 研发准入（DoR）支持</h3>
-      <ul class="tight">
-        <li>按 defaults 第 7 节逐项核对 → 核对结果表（完成 / 未完成 / N/A）</li>
-        <li>全部适用项完成且无一票否决 → 建议「可准入」</li>
-        <li>产品/研发确认后：<code>prd.md</code> 状态改「已发布（基线）」，登记 manifest</li>
-        <li>基线建立后才允许进入能力五（拆切片/覆盖率）</li>
-      </ul>
-    </div>
-  </div>
-</div></details>
+<section class="slide" data-l="P7" id="p-P7">
+  <div class="sh"><h2>分支：老迭代完善 / 结构检查 / 开发期验证</h2><span class="sub">S01 / S08 分流 · 点格看提示词</span></div>
+  <div class="brs" id="brs"></div>
+  <div class="note">老迭代完善 / 结构检查是 SKILL.md 明文规定的路径。开发期验证（V01–V07，含 G6/G7）在流程终点之后，属研发期范围，仅作参考。</div>
+</section>
 
-<details class="sec" id="s7"><summary><h2>七、能力四：结构检查（§7）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-2">
-    <div class="card">
-      <h3>完整性检查</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li>对照 defaults 第 10 节核对 8 项全局资产齐全性</li>
-        <li>对照 <code>manifest.md</code> 迭代列表核对各迭代目录存在性、<code>prd.md</code> / <code>decisions.md</code> 齐全</li>
-        <li>文件头模板标识与 required 清单 → 必备章节（<code>prd check</code> 自动核对）</li>
-        <li><b>交互实体 ↔ 原型覆盖</b>：模块 10 每个页面/弹窗/弹层/抽屉小节须有 prototype/ 链接或标「无原型」（prd check 自动核对）</li>
-        <li>表格结构：表尾空占位行 / 表格中间空行 / 留痕时间异常（晚于系统时间 / 未升序 / 连续 3 行以上同一时间）一律计异常</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>卫生检查 + 输出</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li>扫描临时文档、过程文档（草稿、对话记录等）→ 列建议归档/删除项；<span class="tag c">C5</span> 删除必须先问用户</li>
-        <li>核对 manifest 状态与目录实际状态一致（如标已废弃但目录仍在 <code>iterations/</code>）</li>
-      </ol>
-      <p class="sub">输出：检查结果清单（正常项 / 异常项 / 建议动作）；异常项按 §5 分级决策处理。</p>
-    </div>
-  </div>
-</div></details>
+<section class="slide" data-l="P8" id="p-P8">
+  <div class="sh"><h2>附录：主干 51 步总表</h2><span class="sub">点行看详情</span></div>
+  <div class="tblwrap"><table class="t" id="tbl"><thead><tr><th>序号</th><th>步骤</th><th>阶段</th><th>逻辑类型</th><th>人决策</th><th>可跳过</th><th>输出落点</th><th>驱动提示词</th></tr></thead><tbody></tbody></table></div>
+</section>
 
-<details class="sec" id="s8"><summary><h2>八、能力五：拆解 · 覆盖率验证 · issues 修复循环（§8）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="card">
-    <p><b>触发条件</b>：⑤研发准入完成，PRD 状态 =「已发布（基线）」。基线未建立不得拆切片。<br/>
-    <b>事实源强制</b>：触发判断前必须重读文件（prd.md 状态 + 模块 07 功能点清单 + manifest 迭代状态），禁止凭会话记忆判定。</p>
-    <table>
-      <tr><th>等级（defaults 第 13 节）</th><th>处理</th></tr>
-      <tr><td>L1</td><td>不拆切片，验收标准本身就是清单</td></tr>
-      <tr><td>L2</td><td>预计功能点 &gt; 5 个才拆；≤ 5 个时用例直接写在 PRD 模块 13</td></tr>
-      <tr><td>L3</td><td>全套拆解</td></tr>
-    </table>
-  </div>
-  <div class="grid cols-3" style="margin-top:12px">
-    <div class="card">
-      <h3>拆解步骤</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li>读 <code>references/atomic-slice-spec.md</code> + <code>templates/slice-template.md</code></li>
-        <li>输出切片目录清单：REQ 编号 / 片名 / P0-P1-P2 / 覆盖 AC / 一句话摘要</li>
-        <li class="warn">清单交用户确认粒度（漏拆/过拆/优先级）；<b>确认前不得生成切片文件</b>，确认动作留痕 decisions.md</li>
-        <li>逐片生成 <code>requirements/iterations/&lt;迭代&gt;/specs/REQ-NN_&lt;功能名&gt;.md</code>；业务规则引用 PRD BR 编号</li>
-        <li>核对：全部切片覆盖 AC 集合 = PRD 模块 13 全部 AC，缺 AC 即遗漏补拆</li>
-        <li>UI 类切片可交原型 agent 按片生成；PRD 标原型先行的，原型草稿随 PRD 评审</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>验证与覆盖率（子 agent 并行）</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li>每个切片派一个独立验证子 agent（只查自己那片）；超 defaults 第 13 节批次大小分批，批内并行</li>
-        <li>输入：切片路径 / PRD 路径（查 BR·AC 正文）/ 实现产物位置</li>
-        <li>输出固定格式：REQ / 片名 / 优先级 / 逐条 TC Pass-Fail（Fail 附现象）/ 片结论 / 失败原因</li>
-        <li><b>单写者原则</b>：子 agent 不写 coverage.md；主 agent 收齐统一落盘，覆盖率 = Pass 片数 / 总片数；失败片可重派复核一次，结果并列记录</li>
-        <li>更新 <code>coverage.md</code>：REQ / 片名 / 优先级 / 状态 / 失败原因 / 验证时间</li>
-        <li>门禁：P0 切片必须 100% 通过；P1/P2 遗留须记原因与责任人；<b>AI 只出统计，门禁结论由人确认</b></li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>问题清单与修复循环</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li><b>汇总落盘（立即执行，固定动作）</b>：全部 Fail 展开为 <code>issues.md</code> 条目（ISS-NN，模板 <code>templates/issues-template.md</code>）；九要素不得留空：来源片 / 问题描述 / 等级建议 / 裁决 / 状态 / 开始时间 / 负责人 / 前置依赖 / 验收记录</li>
-        <li>用户逐条裁决：修复 / 跳过 / 转需求变更（走 defaults 第 8 节）；裁决前不得派发修复</li>
-        <li>分级派发：小问题（单片可修、不动业务规则、不改数据结构）直接派修复；复杂问题先报修复方案确认，确认前状态保持「待处理」，禁止置「解决中」</li>
-        <li>状态机：待处理 → 解决中 → 已完成待验收 → 已完成 / 跳过；验收失败重开回待处理（保留失败记录）；即时更新 issues.md</li>
-        <li>独立验收：每批修复完派验收 agent 逐条核验；通过置已完成，失败重开；同一问题重开 2 次仍失败升级用户裁决</li>
-        <li>出口：所有问题「已完成」或「跳过」（仅用户可标记）→ 更新 coverage.md 终态 → 门禁判定；全程留痕 decisions.md</li>
-      </ol>
-    </div>
-  </div>
-</div></details>
-
-<details class="sec" id="s9"><summary><h2>九、决策分级（§5.1）· 留痕（§5.2）· AI 红线（§11）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-2">
-    <div class="card">
-      <h3>分级决策（唯一来源 defaults 第 11 节）</h3>
-      <ul class="tight">
-        <li><span class="tag r">R1</span> 资产新增通用内容　<span class="tag r">R2</span> 模板初始化　<span class="tag r">R3</span> 结构操作　<span class="tag r">R4</span> 描述性补全 → 可直接执行（仍须留痕）</li>
-        <li><span class="tag c">C1</span> 业务规则变更　<span class="tag c">C2</span> 领域模型调整　<span class="tag c">C3</span> 影响已有迭代基线　<span class="tag c">C4</span> 分级争议　<span class="tag c">C5</span> 删除操作 → 必须先问用户，确认后执行并留痕</li>
-      </ul>
-      <h3 style="margin-top:10px">留痕格式（迭代内写 <code>decisions.md</code>；资产改动同时写资产文件尾部变更表）</h3>
-      <table>
-        <tr><th>字段</th><th>内容</th></tr>
-        <tr><td>判断事项</td><td>AI 判断了什么（如：检查 glossary.md 是否需回填）</td></tr>
-        <tr><td>判断结果</td><td>直接执行 / 需确认 / 已确认后执行</td></tr>
-        <tr><td>引用条款</td><td>defaults 第 11 节条款编号（R1 等）</td></tr>
-        <tr><td>时间</td><td>写入时读系统时钟 <code>date '+%Y-%m-%d %H:%M'</code>，禁止估写/照抄上一行；定下来就追加，不攒批；补记写「补记」</td></tr>
-      </table>
-    </div>
-    <div class="card">
-      <h3>AI 红线（违反任一条即停止并征求用户意见）</h3>
-      <ol class="tight" style="padding-left:20px">
-        <li>复杂决策（C1~C5）必须先问用户，确认后执行并留痕</li>
-        <li>评分确认、需求评审结论、研发准入，AI 只出草案和建议，决策由人完成</li>
-        <li>AI 生成的领域模型、业务规则必须标注「草案，需产品确认」</li>
-        <li>每次自主判断必须留痕；不留痕视为未执行</li>
-        <li>删除任何文件（C5）一律先问用户</li>
-        <li>不修改 <code>defaults.md</code> 的配置值——配置调整由用户完成</li>
-        <li>切片目录清单未经用户确认不得生成切片文件；覆盖率统计 AI 只出数据，门禁结论由人确认</li>
-      </ol>
-      <h3 style="margin-top:10px">话术总原则（§10.4）</h3>
-      <ul class="tight">
-        <li>先给结论，再列细节；每条结论标注依据（条款编号 / 文件位置）</li>
-        <li>需要用户做的事明确列清单；不确定就问，禁止编造编号/状态/内容</li>
-        <li>问询后必须等待答复；指令变更/冲突必须复述当前状态并与用户确认，禁止静默忽略或擅自回退</li>
-      </ul>
-    </div>
-  </div>
-</div></details>
-
-<details class="sec" id="s10"><summary><h2>十、维护者流程：安装 · 更新 · 回滚 · 发版（bin/cli.js）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="grid cols-2">
-    <div class="card">
-      <h3>使用者侧（无需 npm 账号）</h3>
-      <div class="flow">
-        <div class="node"><b>安装 CLI</b><small>npm i -g .../archive/refs/heads/main.tar.gz<br/>或 npx 同地址 / npx skills add / 插件市场 / git clone</small></div><span class="arw">→</span>
-        <div class="node"><b>prd install</b><small>备份旧版到 .skill-backups/prd-workspace/时间戳 → 整目录镜像安装（剔 CHANGELOG.md，写 .version）；--target pi|claude 或 --dir</small></div>
-      </div>
-      <div class="flow">
-        <div class="node"><b>prd update</b><small>从 GitHub main 压缩包拉最新版（package.json.repository 推导）；代理失败去代理直连重试一次 → 备份 → 镜像安装</small></div><span class="arw">→</span>
-        <div class="node"><b>prd status / rollback</b><small>对比安装源 vs 目标差异 / 回滚最近一次备份</small></div>
-      </div>
-      <p class="sub">项目内：<code>prd init</code>（生成 requirements/：8 项资产 + manifest）、<code>prd check [path]</code>（结构完整性 + 模板标识 + 卫生 + 表格结构）。</p>
-    </div>
-    <div class="card">
-      <h3>维护者侧（仓库根执行）</h3>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><div class="body">改 <code>skills/prd-workspace/</code>（唯一编辑点）→ <code>prd mirror</code> 镜像到 <code>.agents/skills/prd-workspace/</code></div></div>
-        <div class="step"><div class="num">2</div><div class="body"><code>prd fingerprint</code>（新增）→ 拿当前 skill 文本指纹（sha256 前 12 位，除 CHANGELOG.md）</div></div>
-        <div class="step"><div class="num">3</div><div class="body"><b>新建</b> <code>docs/flow/flow-v&lt;新版本&gt;.md</code>（⓪ 元信息含指纹 / ① 本版增量三列 / ② 图 / ③ 细节表）→ <code>docs/flow/README.md</code> 索引顶部加行</div></div>
-        <div class="step"><div class="num">4</div><div class="body">升版本三处同步：<code>package.json</code> + <code>package-lock.json</code> + <code>skills/prd-workspace/CHANGELOG.md</code> 顶部</div></div>
-        <div class="step"><div class="num">5</div><div class="body"><code>README.md</code>「工作流程图」节标注 <code>当前流程图快照：v&lt;新版本&gt;</code> + 总图；本 HTML 改「当前快照 v&lt;新版本&gt;」并重画</div></div>
-        <div class="step"><div class="num">6</div><div class="body"><code>prd preflight</code>（强制）：文件齐全 / frontmatter / 版本一致 / 语法 / 无本机路径 / .agents 镜像一致 / 场景集 S-01~S-08 / <b>flow 索引↔CHANGELOG↔package.json↔README↔HTML↔指纹锁</b></div></div>
-        <div class="step"><div class="num">7</div><div class="body"><code>git push</code> + <code>git tag v&lt;版本&gt;</code> → 使用者 <code>prd update</code></div></div>
-      </div>
-    </div>
-  </div>
-</div></details>
-
-<details class="sec" id="s11"><summary><h2>十一、版本留存索引（docs/flow/README.md）</h2><span class="hint">点击展开</span></summary><div class="inner">
-  <div class="card">
-    <table>
-      <tr><th>版本</th><th>日期</th><th>类型</th><th>一句话增量</th></tr>
-      <tr><td>v0.5.9</td><td>2026-12-17</td><td>流程</td><td>发布定稿机制：正文纯净规则（编写期）+「准备发布」触发版本定格 V1.0 基线 + <code>prd check --release</code> 发布门禁；文档版本生命周期 V0.x→V1.0→V1.0.x→V1.1</td></tr>
-      <tr><td>v0.5.8</td><td>2026-12-17</td><td>流程</td><td>PRD 模块 09 拆为「业务对象与数据要求」+ 研发文档 tech-design.md：表结构/字段类型/聚合落码移出 PRD 基线，技术评审后生效，数据结构变更不回写 PRD</td></tr>
-      <tr><td>v0.5.7</td><td>2026-12-15</td><td>维护机制</td><td>流程本体无变化（沿用 v0.5.2 图）；流程图留存：docs/flow 快照 + README 流程图节 + preflight 断言 + 指纹锁 + <code>prd fingerprint</code> + HTML 全展开版</td></tr>
-      <tr><td>v0.5.2</td><td>2026-12-15</td><td>基线</td><td>流程图留存起点：任务判定 → 能力零~五 全图 + 决策分级留痕红线 + install·update·rollback·mirror·preflight</td></tr>
-    </table>
-    <p class="sub">更早版本（v0.2 ~ v0.5.1）不回填，追溯看 <code>skills/prd-workspace/CHANGELOG.md</code>。</p>
-  </div>
-</div></details>
-
-<footer>
-  本文件 = 当前快照 v0.5.11 的 HTML 按需展开版（自包含、无外链、可打印）。每版发版时同步重画；<code>prd preflight</code> 会断言本文件含「当前快照 v&lt;最新版本&gt;」。
-</footer>
 </div>
+
+<div id="hud"><button id="prev">← 上一页</button><span class="pg" id="pg"></span><button id="next">下一页 →</button><div class="bar"><i id="bar"></i></div><span class="hint">← → / 空格 / 滚轮 翻页 · 点卡片看详情 · Esc 关闭</span></div>
+
+<div id="ov"><div id="ovp">
+  <div id="ovh"><span id="ovid"></span><span id="ovt"></span><span id="ovr"></span><span id="ovtype" class="tb"></span><button id="ovx">关闭 Esc</button></div>
+  <div id="ovb">
+    <div>
+      <div class="kv"><h4>输入</h4><div class="v in" id="kIn"></div></div>
+      <div class="kv"><h4>输出 / 落点</h4><div class="v out" id="kOut"></div></div>
+      <div class="kv"><h4>运行时状态</h4><div class="v" id="kState"></div></div>
+      <div class="kv"><h4>下一步</h4><div class="v" id="kNext"></div></div>
+    </div>
+    <div>
+      <div class="kv"><h4>逻辑类型</h4><div class="v" id="kType"></div></div>
+      <div class="kv"><h4>人是否参与决策</h4><div class="v" id="kHuman"></div></div>
+      <div class="kv"><h4>是否可跳过</h4><div class="v" id="kSkip"></div></div>
+      <div class="kv"><h4>检查 / 门禁</h4><div class="v" id="kChk"></div></div>
+      <div class="kv"><h4>留痕</h4><div class="v" id="kLog"></div></div>
+    </div>
+    <div class="prompt">
+      <div class="kv"><h4>驱动它的提示词（SKILL.md / defaults.md 原文）</h4><div id="kPrompt"></div></div>
+      <div class="kv" id="kCodeWrap"><h4>对应代码</h4><div id="kCode"></div></div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const TYPE = { ai: ['🧠 AI 推理', '模型对照条文推理，无工具调用；不可审计，只能验产物'], tool: ['🔧 工具执行', 'read / write / edit / bash：AI 决定做，执行是机械的；可审计'], code: ['⚙️ 代码逻辑', 'prd check 正则 / cli.js，零模型参与；确定性'], human: ['👤 人工', 'AI 停下等人答复或签字；对话即留痕'] };
+const LANES = {
+  zero:   ['能力零 · 初始化', '#94a3b8'],
+  one:    ['能力一 · 定位与拆分', '#f87171'],
+  two:    ['能力二 · 公共材料', '#fb923c'],
+  three:  ['能力三 · 迭代定位', '#c084fc'],
+  write:  ['编写 · 模块与原型', '#facc15'],
+  slice:  ['拆片 · 切片就绪', '#4ade80'],
+  score:  ['评分', '#38bdf8'],
+  dor:    ['DoR 研发准入', '#818cf8'],
+  rel:    ['发布定稿', '#e879f9'],
+};
+const PAGES = { P1: ['zero'], P2: ['one', 'two'], P3: ['three', 'write'], P4: ['slice'], P5: ['score', 'dor'], P6: ['rel'] };
+const STEPS = [
+// ===== 能力零 · 初始化 S01–S07 =====
+{id:'S01',lane:'zero',name:'任务判定',type:'ai',h:['c','意图不明时问'],s:['n','否'],inp:'用户第一句话',out:'任务类型（新需求 / 老迭代 / 结构检查 / 评分 / 发布 / 原型 / 拆片 / 验证）+ 执行路径',state:'会话开始',next:'新需求 / 完善 / 发布 / 原型 / 拆片都要先过能力零',prompt:[['SKILL §0','会话开始时先判断本次属于哪种任务，再走对应路径；判定结果和依据记入留痕。']],check:'—',log:'decisions.md 判定结果 + 依据'},
+{id:'S02',lane:'zero',name:'检测目录',type:'tool',h:['n','否'],s:['n','否'],inp:'当前项目目录',out:'存在 / 不存在',state:'—',next:'不存在 → S03；存在 → S05',prompt:[['defaults §1','检测 <项目>/requirements/ 是否存在']],check:'—',log:'—',code:'bash: ls requirements/'},
+{id:'S03',lane:'zero',name:'询问产品名',type:'human',h:['y','是（必答）'],s:['c','requirements/ 已存在时整段跳过'],inp:'S02 = 不存在',out:'产品名',state:'—',next:'S04',prompt:[['SKILL §1（V0.7）','初始化第一步先问产品名，不猜']],check:'—',log:'—'},
+{id:'S04',lane:'zero',name:'建 8 资产 + manifest',type:'tool',h:['n','否'],s:['c','同 S03'],inp:'defaults §10 清单 + 产品名',out:'requirements/globals/ 8 文件；requirements/manifest.md',state:'—',next:'S05',prompt:[['defaults §10','按全局资产清单逐项复制模板生成'],['defaults §9','manifest.md 结构：产品信息 / 全局资产状态 / 迭代列表 / 变更记录']],check:'—',log:'manifest 变更记录 +1',code:'bash: mkdir + cp templates/globals/* → requirements/globals/'},
+{id:'S05',lane:'zero',name:'校验 8 项资产齐全',type:'tool',h:['n','否'],s:['c','requirements/ 不存在时由 S04 替代'],inp:'requirements/globals/',out:'8/8 齐全，或缺失清单',state:'—',next:'缺 → 回 S04 补；齐 → S06',prompt:[['SKILL §1','逐项核对 8 项全局资产存在且非空']],check:'8/8',log:'—',code:'bash: ls requirements/globals | wc -l'},
+{id:'S06',lane:'zero',name:'留痕：初始化登记',type:'tool',h:['n','否'],s:['n','否'],inp:'S04/S05 结果',out:'manifest.md 变更记录 +1 行',state:'—',next:'S07',prompt:[['defaults §11.3','留痕时间取写入时系统时钟，不攒批']],check:'—',log:'manifest 变更记录 +1',code:'bash: date +%F\nedit: manifest.md 变更记录表'},
+{id:'S07',lane:'zero',name:'启动汇报',type:'human',h:['c','等用户确认'],s:['n','否'],inp:'S01~S06',out:'§10.1 固定话术',state:'—',next:'能力一 S08',prompt:[['SKILL §10.1','流程启动汇报（每次必说）：当前位置 / 已做 / 下一步 / 需用户做什么']],check:'—',log:'—'},
+// ===== 能力一 · 定位与拆分 S08–S12 =====
+{id:'S08',lane:'one',name:'需求落点判断',type:'ai',h:['c','对应多个迭代 = C4 问'],s:['n','否'],inp:'用户描述 + manifest 迭代列表',out:'新迭代 / 老迭代（走分支）/ 全新项目',state:'能力一入口',next:'老迭代 → 分支 B；新迭代 → S09',prompt:[['SKILL §2','判定规则：用户明确说了编号 → 直接采用；没说 → 读 manifest 按内容匹配；对应多个或没有 → 按新迭代处理']],check:'—',log:'decisions.md +1'},
+{id:'S09',lane:'one',name:'等级判断 L1/L2/L3',type:'ai',h:['c','存疑 = C4 问用户'],s:['n','否'],inp:'需求描述',out:'等级建议',state:'—',next:'S10',prompt:[['defaults §2','对照分级定义给建议；命中 AI 强制升级规则（模型决策 / Agent 自主执行 / 工具调用 / 知识库 / 用户数据）最低按专项评审，不得归 L1']],check:'—',log:'decisions.md +1'},
+{id:'S10',lane:'one',name:'过大判定 + 拆分建议',type:'ai',h:['c','阈值内存疑 = C4'],s:['c','L1 / L2 未过阈值 → 直接到 S12'],inp:'S09 等级 + 功能点预估',out:'拆分清单：子需求编号 / 名称 / 功能点预估 / 依赖 / 建议批次；或「不过大」',state:'V1.10 新增',next:'过大 → S11；不过大 → S12',prompt:[['defaults §2（V1.10）','过大拆分阈值：L3 必拆；L2 命中「预计功能点 > 8 / 跨系统 ≥ 2 / 预计交付 > 1 迭代」任一建议拆。拆分维度按业务流程段 / 功能域 / 交付批次']],check:'—',log:'decisions.md +1'},
+{id:'S11',lane:'one',name:'用户确认拆分归属',type:'human',h:['y','是（逐条确认归属）'],s:['c','同 S10'],inp:'S10 拆分清单',out:'逐条归属：本迭代做哪几块 / 进 backlog / 预分配迭代号',state:'—',next:'S12',prompt:[['SKILL §2（V1.10）','拆分清单逐条交用户确认归属（C4）'],['红线 11','拆分清单未经用户确认不得按拆分结果取号建迭代']],check:'—',log:'decisions.md +1'},
+{id:'S12',lane:'one',name:'留痕：定位与拆分结果',type:'tool',h:['n','否'],s:['n','否'],inp:'S08~S11',out:'decisions.md +1 行（落点 / 等级 / 过大判定 / 拆分确认）',state:'—',next:'能力二 S13',prompt:[['SKILL §2','留痕：定位结果（新迭代/哪个老迭代/等级建议/过大判定与拆分确认结果）写入该迭代的 decisions.md']],check:'—',log:'decisions.md +1',code:'bash: date\nedit: decisions.md'},
+// ===== 能力二 · 公共材料 S13–S16 =====
+{id:'S13',lane:'two',name:'检查 8 项资产',type:'tool',h:['n','否'],s:['n','否'],inp:'requirements/globals/',out:'每项：齐全 / 缺失 / 需更新',state:'—',next:'S14',prompt:[['SKILL §3','逐项检查 8 项公共资产状态']],check:'—',log:'—',code:'bash: ls + head globals/*.md'},
+{id:'S14',lane:'two',name:'R/C 分级判定',type:'ai',h:['c','命中 C1~C5 = 停下问'],s:['n','否'],inp:'S13 结果',out:'R 直接执行 / C 停下问',state:'—',next:'R → S15；C → 问用户后 S15',prompt:[['defaults §11','R1~R4 可直接执行；C1~C5 必须先找用户确认']],check:'—',log:'decisions.md +1'},
+{id:'S15',lane:'two',name:'补建 / 回填资产',type:'tool',h:['n','否'],s:['c','8 项齐全时跳过'],inp:'S14 裁决',out:'globals/*.md（AI 起草标「草案，需产品确认」）',state:'—',next:'S16',prompt:[['SKILL §3','缺什么补什么；业务对象登记 globals/domain-model.md，参考 references/domain-driven-design.md']],check:'—',log:'—',code:'edit: globals/*.md'},
+{id:'S16',lane:'two',name:'留痕：两处',type:'tool',h:['n','否'],s:['n','否'],inp:'S13~S15',out:'decisions.md +1；资产尾部变更表 +1',state:'—',next:'新迭代 → 能力三 S17',prompt:[['defaults §11.3','留痕写入 decisions.md，全局资产变更同时写入该文件尾部变更表']],check:'—',log:'decisions.md + 资产变更表',code:'bash: date\nedit ×2'},
+// ===== 能力三 · 迭代定位 S17–S19 =====
+{id:'S17',lane:'three',name:'分配编号（按拆分结果）',type:'ai',h:['n','否'],s:['n','否'],inp:'manifest 迭代列表 + S11 拆分确认',out:'PRD-YYYY-NNN（纳入本迭代的子需求各取一号；未纳入的登记 backlog）',state:'—',next:'S18',prompt:[['SKILL §4.1（V1.10）','读 manifest 取下一个可用编号；有拆分确认结果的：纳入本迭代的每个子需求各取一个编号；未纳入的登记 manifest 状态=backlog，不建目录']],check:'—',log:'—'},
+{id:'S18',lane:'three',name:'创建目录 + 三文件',type:'tool',h:['n','否'],s:['n','否'],inp:'编号 + templates/',out:'iterations/PRD-…-<名>/{prd,decisions,tech-design}.md（prd V0.1 草稿）',state:'—',next:'S19',prompt:[['SKILL §4.1','prd.md 从模板复制，版本 V0.1 起步；tech-design 由研发填写']],check:'—',log:'—',code:'bash: mkdir\ncp templates/*-template.md'},
+{id:'S19',lane:'three',name:'登记 manifest',type:'tool',h:['n','否'],s:['n','否'],inp:'S17/S18',out:'manifest 迭代列表 +1 行（编写中）',state:'—',next:'编写 S20',prompt:[['SKILL §4.1','迭代列表新增一行：编号 / 需求名 / 状态=编写中 / 等级 / 目录']],check:'—',log:'manifest +1',code:'edit: manifest.md'},
+// ===== 编写 · 模块与原型 S20–S28 =====
+{id:'S20',lane:'write',name:'读 required 清单',type:'tool',h:['n','否'],s:['n','否'],inp:'prd.md 第 1 行模板标识',out:'15 个模块清单',state:'—',next:'S21',prompt:[['SKILL §6.1','按 prd.md 模板标识的 required 清单逐模块引导补全']],check:'—',log:'—',code:'bash: head -1 prd.md'},
+{id:'S21',lane:'write',name:'逐模块提问',type:'human',h:['y','是（逐模块答复）'],s:['n','否'],inp:'S20 清单 + 已有 globals',out:'问题：2~3 候选 + 推荐',state:'—',next:'S22',prompt:[['SKILL §6.1','每完成一个模块在对话中确认；选择题优先，用户答「按推荐」即采纳']],check:'—',log:'—'},
+{id:'S22',lane:'write',name:'写盘 ≤3~4 模块',type:'tool',h:['c','每模块确认'],s:['n','否'],inp:'用户答复 + 模板字段',out:'prd.md 模块正文（V0.x）',state:'—',next:'未写完 → S21；写完 → S23',prompt:[['SKILL §6.1','每次写盘不超过 3~4 个模块，写完一段落一段'],['SKILL §6.1 正文纯净规则','prd.md 只写当前态需求；过程只写 decisions.md；未定项集中登记模块 15 待定项表']],check:'—',log:'—',code:'edit: prd.md'},
+{id:'S23',lane:'write',name:'新名词回填',type:'ai',h:['n','否'],s:['c','无新内容时跳过'],inp:'S22 写入的内容',out:'触发 / 未触发',state:'—',next:'触发 → 能力二回填后 S24；未触发 → S24',prompt:[['SKILL §3','编写中出现新名词 / 新规则 / 新异常 → 回填 globals']],check:'—',log:'触发时 decisions +1'},
+{id:'S24',lane:'write',name:'交互实体清单',type:'ai',h:['c','清单需用户扫一眼'],s:['c','无 UI：写一行豁免后跳 S27'],inp:'模块 10 正文',out:'清单表：编号 / 类型 / 名称 / 原型文件 / 状态',state:'—',next:'有 UI → S25；无 UI → S27',prompt:[['SKILL §6.1','模块 10 必须输出「交互实体清单」表：页面 / 弹窗 / 弹层 / 抽屉逐条；状态三态：已有原型 / 无原型（原因）/ 待核对'],['defaults §3','无 UI 需求写一行「本需求无 UI 交互实体（模块 10 不适用）」，prd check 自动豁免']],check:'—',log:'—'},
+{id:'S25',lane:'write',name:'低保真原型',type:'tool',h:['c','审核主态 / 异常态'],s:['c','无 UI 跳过'],inp:'实体清单 + 模块 06 / 11 / 08',out:'prototype/* 每实体一文件；prd.md 模块 10 挂链',state:'—',next:'S26',prompt:[['SKILL §6.4','调用 ui-prototype 技能或手写线框；每个实体至少覆盖主态 + 关键异常 / 空态；出口门禁 prd check 零原型覆盖异常']],check:'—',log:'decisions +1（覆盖实体清单）',code:'write: prototype/*.html\nedit: prd.md 模块 10 链接'},
+{id:'S26',lane:'write',name:'提示性话术清单（UI 文案）',type:'ai',h:['y','逐条决策（C4）'],s:['c','无 UI 跳过；高保真后增量重跑'],inp:'prototype/*.html 全部页面小字：占位 / 帮助 / 空态 / 错误 / 确认 / tooltip',out:'copy.md：CP-NNN / 页面 / 位置 / 类型 / 原文 / AI 建议 / 决策 / 终稿',state:'V1.11 新增（验证期发现①）',next:'待决策 = 0 → S27；否则逐条问用户后回写原型',prompt:[['SKILL §6.4 第 5 步','提取原型全部用户可见小字 → copy.md 一行一条；逐条三选一：① 给用户看的 → 正式文案回写原型 ② 给研发 / 测试的说明 → 加【需求】前缀归入 PRD 08/11/10 或切片 ③ 都不是 → 删除不留存；对话只引用 CP 编号，不贴原文'],['defaults §7 第 7 项 / 红线 12','copy.md 存在「待决策」行 = DoR 第 7 项不得勾完成；用户可见文案不得带【需求】前缀']],check:'待决策 = 0',log:'copy.md；decisions.md 决策统计 +1'},
+{id:'S27',lane:'write',name:'prd check 草稿态',type:'code',h:['n','否'],s:['n','否'],inp:'requirements/',out:'异常清单 / 提醒清单',state:'—',next:'零异常 → S28；有异常 → 修后重跑',prompt:[['SKILL §6.2','评分前置门禁：原型覆盖异常未清不得出评分草案']],check:'—',log:'—',code:'bash: prd check <requirements 根目录>\nbin/cli.js check → checkTemplateId / checkPrototypeCoverage / 过程痕迹（草稿态只提醒）'},
+{id:'S28',lane:'slice',name:'G1 编写完成评分卡',type:'ai',h:['y','人签字'],s:['n','否'],g:'G1',inp:'S27 结果 + 模块成稿数',out:'G1 分数（模块完整度 60 / 异常 20 / 过程痕迹 20）+ 扣分理由',state:'编写完成',next:'≥ 80 且无否决 → 拆片 S29；否则补模块',prompt:[['defaults §4.1 G1','15 模块完整度 60 · prd check 异常 20 · 过程痕迹 20；否决项：模块 05/07/08/13 任一缺；< 80 不得进拆片与评分'],['红线 11','评分卡 AI 只出初评，签字由人；未签字不得进下一门禁']],check:'≥ 80 且 05/07/08/13 齐全',log:'decisions.md +1；scorecard.md G1 行'},
+// ===== 拆片 · 切片就绪 S29–S35 =====
+{id:'S29',lane:'slice',name:'事实源重读 + 等级适配',type:'tool',h:['n','否'],s:['n','否'],inp:'prd.md 状态 / 模块 07 / manifest',out:'L1 不拆 → 跳 S36；L2 ≤ 5 功能点不拆；其余进 S30',state:'V1.10 前移：不等基线',next:'不拆 → S36；拆 → S30',prompt:[['SKILL §8 前置判断','禁止凭会话记忆判定；L1 不拆，验收标准本身就是清单；L2 预计功能点 > 5 才拆；L3 全套']],check:'—',log:'—',code:'bash: grep 模块 07 功能点编号'},
+{id:'S30',lane:'slice',name:'功能点显性化',type:'ai',h:['c','占位项用户裁决'],s:['n','否'],inp:'模块 07',out:'全部功能点清单（含占位 / 无 AC 的）',state:'—',next:'S31',prompt:[['SKILL §8','占位 / 无 AC 的功能点必须与成稿一起逐个显性列出；须经用户裁决（补 AC 纳入 / 移出本迭代），禁止静默消化']],check:'—',log:'decisions.md +1'},
+{id:'S31',lane:'slice',name:'切片目录清单',type:'ai',h:['n','否'],s:['n','否'],inp:'atomic-slice-spec + slice-template',out:'REQ 编号 / 片名 / 优先级 / 覆盖 AC / 摘要',state:'—',next:'S32',prompt:[['SKILL §8 步骤 1-2','读 references/atomic-slice-spec.md 和 templates/slice-template.md，输出切片目录清单']],check:'—',log:'—'},
+{id:'S32',lane:'slice',name:'用户确认粒度',type:'human',h:['y','是（漏拆 / 过拆 / 优先级）'],s:['n','否'],inp:'S31 清单',out:'确认 / 调整',state:'—',next:'确认前不得生成切片文件',prompt:[['SKILL §8 步骤 3','清单交用户确认粒度；确认动作留痕 decisions.md'],['红线 7','切片目录清单未经用户确认不得生成切片文件']],check:'—',log:'decisions.md +1'},
+{id:'S33',lane:'slice',name:'生成 specs/',type:'tool',h:['n','否'],s:['n','否'],inp:'确认后清单 + 模板',out:'specs/REQ-NN_<名>.md（BR 引用编号不复制）',state:'—',next:'S34',prompt:[['SKILL §8 步骤 4','从模板逐片生成；业务规则一律引用 PRD 的 BR 编号，不复制正文'],['红线 10','specs/*.md 文件头必须带 prd-workspace-template 标识']],check:'—',log:'—',code:'write: specs/REQ-NN_*.md'},
+{id:'S34',lane:'slice',name:'AC 覆盖核对',type:'ai',h:['n','否'],s:['n','否'],inp:'specs/ + 模块 13',out:'缺 AC → 补拆',state:'—',next:'缺 → 回 S31；全覆盖 → S35',prompt:[['SKILL §8 步骤 5','全部切片覆盖的 AC 集合 = PRD 模块 13 全部 AC，缺 AC 对应切片即为拆解遗漏']],check:'AC 覆盖 100%',log:'—'},
+{id:'S35',lane:'slice',name:'G3 切片就绪评分卡',type:'ai',h:['y','人签字'],s:['c','L1 不拆片：N/A 直过'],g:'G3',inp:'S34 结果 + 切片清单',out:'G3 分数（AC 覆盖率 40 / P0 划分 20 / 粒度 20 / 依赖无环 20）',state:'V1.10 新增',next:'≥ 80 且 AC 100% → 评分 S36',prompt:[['defaults §4.1 G3','AC 覆盖率 40 · P0 划分 20 · 粒度（每片 TC 3~8）20 · 依赖无环 20；否决项：AC 覆盖 < 100%']],check:'≥ 80 且 AC 覆盖 100%',log:'decisions.md +1；scorecard.md G3 行'},
+// ===== 评分 S36–S39 =====
+{id:'S36',lane:'score',name:'评分前置门禁',type:'code',h:['n','否'],s:['n','否'],inp:'requirements/',out:'通过 / 退回',state:'—',next:'通过 → S37',prompt:[['SKILL §6.2','进入评分前先跑 prd check，原型覆盖异常未清不得出评分草案']],check:'零原型覆盖异常',log:'—',code:'bash: prd check'},
+{id:'S37',lane:'score',name:'原型覆盖硬检查',type:'ai',h:['n','否'],s:['c','无 UI：D6 = N/A'],inp:'模块 10 清单 + prototype/ + prd.md 链接',out:'覆盖缺口清单（或无缺口）',state:'—',next:'S38',prompt:[['SKILL §6.2','逐个核对三项：① 清单有该实体 ② prototype/ 有文件 ③ prd.md 已挂链或标无原型；缺口写进草案并在 D6 扣分']],check:'—',log:'缺口回写 decisions.md'},
+{id:'S38',lane:'score',name:'逐维度打分 D1~D10（G2）',type:'ai',h:['n','否'],s:['n','否'],g:'G2',inp:'prd.md + globals + specs/',out:'评分草案：D1~D10 + 扣分理由 + 覆盖缺口 + 一票否决 5 项 + 准入建议',state:'—',next:'S39',prompt:[['defaults §4','D1 价值 10 / D2 场景 10 / D3 范围 10 / D4 流程 10 / D5 规则 15 / D6 交互数据 10 / D7 异常 10 / D8 验收 10 / D9 AI 专项 10 / D10 一致性 5'],['defaults §4 D8（V1.10）','D8 须核对「切片覆盖全部 AC」方可给满分'],['SKILL §6.2','明确告知：这是 AI 初评，分数由你确认；结论一律用「建议」措辞']],check:'—',log:'decisions.md +1'},
+{id:'S39',lane:'score',name:'评分确认（G2 签字）',type:'human',h:['y','是（分数确认）'],s:['n','否'],g:'G2',inp:'S38 草案',out:'确认 / 改分 / 退回补模块',state:'—',next:'≥ 60 → DoR S40；< 60 → 退回',prompt:[['defaults §5','90–100 通过 / 80–89 有条件通过 / 60–79 退回修改 / <60 不予准入'],['defaults §6','一票否决清单 5 项，任一触发即不得进入开发，与分数无关']],check:'≥ 60 且无一票否决',log:'scorecard.md G2 行'},
+// ===== DoR S40–S42 =====
+{id:'S40',lane:'dor',name:'DoR 前置门禁',type:'code',h:['n','否'],s:['n','否'],inp:'requirements/',out:'零异常 / 退回',state:'—',next:'零异常 → S41',prompt:[['SKILL §6.3','prd check 须零原型覆盖异常，才算第 7 项完成；未通过不得进准入确认']],check:'零异常',log:'—',code:'bash: prd check'},
+{id:'S41',lane:'dor',name:'14 项核对表',type:'ai',h:['n','否'],s:['n','否'],inp:'defaults §7 + specs/',out:'三分类表：① 适用已完成 ② N/A（写原因）③ 需人确认',state:'V1.10：13 → 14 项',next:'S42',prompt:[['defaults §7（V1.10）','14 项；第 10 项「切片目录清单已用户确认，specs/ 已生成且覆盖全部 AC」（L1 标 N/A）'],['SKILL §6.3','输出固定三类，让用户看出 AI 侧做完了没有、剩下哪些必须人来']],check:'—',log:'—'},
+{id:'S42',lane:'dor',name:'G4 准入评分卡 + 签字',type:'human',h:['y','是（准入签字）'],s:['n','否'],g:'G4',inp:'S41 核对表',out:'G4 分数（适用项完成率 70 / 需人确认项 30）→ 已准入 / 退回',state:'—',next:'已准入 → 发布 S43',prompt:[['defaults §4.1 G4','适用项完成率 70 · 需人确认项已列明 30；否决项：§6 清单 + 原型覆盖异常；< 80 建议不准入'],['SKILL §6.3','全部适用项完成且无一票否决 → 建议可准入，由产品/研发确认']],check:'适用项全完成 + 无否决',log:'decisions.md +1；scorecard.md G4 行'},
+// ===== 发布定稿 S43–S51 =====
+{id:'S43',lane:'rel',name:'定位与版本判断',type:'ai',h:['c','复述版本等确认'],s:['n','否'],inp:'prd.md 文档信息表',out:'目标版本（V0.x → V1.0；V1.x → +0.1）',state:'—',next:'S44',prompt:[['SKILL §6.5 步骤 1','读当前版本与状态，决定目标版本；向用户复述「当前 V? → 发布 V?」并等确认']],check:'—',log:'decisions.md +1'},
+{id:'S44',lane:'rel',name:'prd check --release',type:'code',h:['n','否'],s:['n','否'],inp:'requirements/',out:'零异常 / 异常清单',state:'—',next:'零异常 → S45；不过 → 定稿后重跑',prompt:[['SKILL §6.5 步骤 2','机械门禁：过程痕迹 / 待定项未清零 / 原型覆盖异常；不得带着异常继续']],check:'零异常',log:'—',code:'bash: prd check --release <requirements 根目录>\nbin/cli.js L629 TRACE_PATTERNS 7 条正则；checkProcessTraces'},
+{id:'S45',lane:'rel',name:'G5 发布就绪评分卡',type:'ai',h:['y','人签字'],s:['n','否'],g:'G5',inp:'S44 结果 + 待定项表 + specs AC 集合',out:'G5 分数（--release 异常 40 / 待定项 30 / 下游锚定 diff 30）',state:'V1.10 新增',next:'异常 = 0 且 ≥ 80 → S46',prompt:[['defaults §4.1 G5','--release 异常 40 · 待定项 30 · 下游锚定 diff 30；否决项：异常 > 0']],check:'异常 = 0',log:'decisions.md +1；scorecard.md G5 行'},
+{id:'S46',lane:'rel',name:'正文净化',type:'ai',h:['c','逐项列出改动等确认'],s:['c','无过程痕迹时跳过'],inp:'prd.md 正文',out:'删批注 / 去时间线 / 删来源行；版本改目标号；状态改「已发布（基线）」',state:'—',next:'S47',prompt:[['SKILL §6.5 步骤 3','删除过程批注；文档信息表删来源行；叙述去时间线；有决策价值的压缩成一行写进模块 15 变更记录表']],check:'—',log:'decisions.md 净化项数'},
+{id:'S47',lane:'rel',name:'待定项拍板',type:'human',h:['y','是（逐项拍板）'],s:['c','待定项表为空时跳过'],inp:'模块 15 待定项表',out:'逐项：定值 / 移入遗留问题（责任人 + 期限）/ 阻塞发布',state:'—',next:'S48',prompt:[['SKILL §6.5 步骤 3','逐项请用户拍板；定不了又不阻塞开发的移入评审记录「遗留问题」列；阻塞开发的不得发布']],check:'待定项清零',log:'decisions.md +1'},
+{id:'S48',lane:'rel',name:'版本定格',type:'tool',h:['n','否'],s:['n','否'],inp:'目标版本 + 净化结果',out:'变更记录 +「正式发布」行',state:'—',next:'S49',prompt:[['SKILL §6.5 步骤 4','变更记录表新增一行，类型「正式发布」/「正式修订」，版本列写目标版本']],check:'—',log:'prd.md 模块 15 +1',code:'edit: prd.md 模块 15'},
+{id:'S49',lane:'rel',name:'下游锚定：AC diff = 0',type:'ai',h:['c','受影响切片联动等确认'],s:['c','首次发布填 V1.0 即过'],inp:'specs/ + tech-design.md',out:'「基线 PRD 版本」字段；AC 集合 diff = 0',state:'V1.10：切片已在前面的 S33 生成',next:'diff ≠ 0 → 按 §8 联动后回 S44；= 0 → S50',prompt:[['SKILL §6.5 步骤 5（V1.10）','切片在编写期已生成，此处必核切片 AC 覆盖 diff = 0；不一致按第 8 节基线变更联动先同步再发布']],check:'AC diff = 0',log:'decisions.md +1'},
+{id:'S50',lane:'rel',name:'留痕与登记',type:'tool',h:['n','否'],s:['n','否'],inp:'S43~S49',out:'decisions.md 发布判断；manifest 状态「已准入」',state:'—',next:'S51',prompt:[['SKILL §6.5 步骤 6','decisions.md 记发布判断（版本 / 净化项数 / 待定项处置）；manifest 迭代状态改已准入']],check:'—',log:'decisions.md +1；manifest 状态改写',code:'bash: date\nedit ×2'},
+{id:'S51',lane:'rel',name:'发布汇报',type:'human',h:['c','等确认'],s:['n','否'],inp:'S43~S50',out:'§10.5 固定话术',state:'基线建立 → 研发可开发',next:'本流程终点；开发期验证见分支 V01–V07',prompt:[['SKILL §10.5','发布定稿汇报话术']],check:'—',log:'—'},
+];
+const BRANCH = {
+ B: { title: '老迭代完善（变更流程）', ref: 'SKILL §4.2', when: 'S08 = 老迭代', items: [
+  {id:'B01',name:'定位 + 读版本',type:'tool',h:['n','否'],s:['n','否'],inp:'迭代编号 / 内容匹配',out:'当前 V? / 状态',next:'B02',prompt:[['§4.2.1','定位迭代目录，读当前 prd.md 的版本号和状态。']]},
+  {id:'B02',name:'判断变更类型',type:'ai',h:['c','动基线 = C3 问'],s:['n','否'],inp:'变更内容',out:'处理方式（记录 / 确认影响 / 重新评审 / 技术评估 / 专项 + 回归 / 重建版本）',next:'B03',prompt:[['§4.2.2','对照 defaults.md 第 8 节变更管理规则表，确定处理方式。']]},
+  {id:'B03',name:'改 prd.md + 版本递增',type:'tool',h:['c','每处确认'],s:['n','否'],inp:'变更内容',out:'prd.md 改动；V0.x / V1.0.x / V1.x',next:'B04',prompt:[['§4.2.3','版本号按 defaults.md 第 8.1 节递增：草稿期 V0.x；基线后改稿 V1.0.x；用户说「发布更新」才升 V1.1。']]},
+  {id:'B04',name:'三处登记',type:'tool',h:['n','否'],s:['n','否'],inp:'B03',out:'prd.md 模块 14/15 变更记录 + decisions.md + manifest',next:'B05',prompt:[['§4.2.4','prd.md 变更记录表 + decisions.md 留痕 + manifest 状态更新。']]},
+  {id:'B05',name:'回填全局资产',type:'tool',h:['n','否'],s:['c','无新内容跳过'],inp:'变更产生的新名词 / 规则 / 异常',out:'globals 回填',next:'B06',prompt:[['§4.2.5','走能力二回填全局资产。']]},
+  {id:'B06',name:'同步核对 9 项',type:'ai',h:['n','否'],s:['n','否'],inp:'增量变更',out:'留痕「同步 N/N」',next:'B07',prompt:[['§4.2.6','① 04 范围 ② 05 功能点 ③ 06 流程 ④ 08 规则 ⑤ 09→domain-model ⑥ 10 交互 ⑦ 11 异常 ⑧ 非功能 ⑨ 13 验收（每个新功能点 ≥ 1 条 AC）']]},
+  {id:'B07',name:'本期跳过复核',type:'ai',h:['n','否'],s:['n','否'],inp:'decisions / issues 的「跳过」终态项',out:'撤销跳过或「无交叉」结论',next:'B08',prompt:[['§4.2.7','新功能点带来新的交互模式或验收原则，就撤销跳过并回填。复核结论必须留痕（含「无交叉」）']]},
+  {id:'B08',name:'AC 变更四载体联动 + 重过门禁',type:'ai',h:['c','残留清零才算完'],s:['c','AC 未动时跳过'],inp:'AC 删号 / 改号 / 改口径',out:'specs / prototype / 验证脚本 / 跨迭代引用 的「已同步 / 残留」清单；受影响门禁卡重评',next:'回主干或结束',prompt:[['§4.2.7','逐载体 grep AC 编号与关联关键词，残留清零才算改完。旧口径登记废止词表，终扫命中即残留。'],['红线 9','AC 删号 / 改号 / 改口径后四载体未同步清零，不得宣告变更完成。'],['V1.10','受影响的门禁（G3 切片就绪 / G5 发布就绪）重出评分卡，不沿用旧分。']]},
+ ]},
+ C: { title: '结构检查', ref: 'SKILL §7', when: 'S01 = 「检查结构」', items: [
+  {id:'C01',name:'完整性检查',type:'code',h:['n','否'],s:['n','否'],inp:'requirements/',out:'8 资产 / manifest / 三文件 / 模板标识 / 实体覆盖 / 表格结构 的异常清单',next:'C02',prompt:[['§7','对照 defaults §10 核对 8 项；manifest ↔ 目录；模板标识与 required；实体 ↔ 原型；表格结构五项。']]},
+  {id:'C02',name:'卫生检查',type:'ai',h:['c','删除 = C5 问'],s:['n','否'],inp:'requirements/',out:'临时 / 过程文档建议清单；manifest 与目录不一致项',next:'C03',prompt:[['§7','扫描临时文档、过程文档，列出建议归档或删除项；删除动作属 C5，必须先问用户。']]},
+  {id:'C03',name:'输出清单 + 分级处置',type:'ai',h:['c','按 R/C'],s:['n','否'],inp:'C01 + C02',out:'正常 / 异常 / 建议动作',next:'异常按 §5 分级处理',prompt:[['§7','检查结果清单；异常项按第 5 节分级决策处理。']]},
+ ]},
+ V: { title: '开发期验证（范围外，供研发期参考）', ref: 'SKILL §8 验证 / defaults §4.1 G6·G7', when: 'S51 之后 · 研发按切片交付', items: [
+  {id:'V01',name:"按片派验证子 agent",type:'tool',h:['n','否'],s:['n','否'],inp:"切片 + PRD + 实现产物（任一片有即可）",out:"每片：逐条 TC Pass/Fail + 片结论",next:"V02",prompt:[["SKILL §8 验证 1（V1.10）","按片增量：任一切片有实现产物即派一个独立验证子 agent，只检查自己那一片；并行度默认 4；不等基线"]],check:"—",log:"—",code:"subagent × N（并行 ≤ 4）"},
+  {id:'V02',name:"coverage.md 落盘",type:'tool',h:['n','否'],s:['n','否'],inp:"子 agent 结果",out:"coverage.md：REQ / 片名 / 优先级 / 状态 / 失败原因 / 验证时间",next:"V03",prompt:[["SKILL §8 验证 4-5","单写者原则：子 agent 不写 coverage.md，主 agent 收齐统一落盘；覆盖率 = Pass 片 / 总片"],["红线 10","coverage.md 文件头带 prd-workspace-template 标识"]],check:"—",log:"coverage.md",code:"write: coverage.md"},
+  {id:'V03',name:"issues.md 落盘",type:'tool',h:['n','否'],s:['n','否'],inp:"Fail 项",out:"issues.md：ISS-NN，九要素不得留空",next:"V04",prompt:[["SKILL §8 问题清单 1","验证完成后立即执行（固定动作）：全部 Fail 项展开为问题条目写入 issues.md，九要素不得留空"]],check:"—",log:"issues.md",code:"write: issues.md"},
+  {id:'V04',name:"用户逐条裁决",type:'human',h:['y','是（修复 / 跳过 / 转变更）'],s:['n','否'],inp:"issues.md",out:"裁决结果",next:"裁决前不得派发修复",prompt:[["SKILL §8 问题清单 2","清单交用户逐条裁决——修复 / 跳过 / 转需求变更；裁决前不得派发修复"]],check:"—",log:"decisions.md +1"},
+  {id:'V05',name:"修复循环",type:'tool',h:['c','复杂修复先报方案'],s:['n','否'],inp:"裁决 = 修复",out:"状态机：待处理 → 解决中 → 待验收 → 已完成 / 跳过",next:"全部终态 → V06",prompt:[["SKILL §8 问题清单 3-5","小问题直接派；复杂问题先报方案；每批修复后派独立验收 agent；同一问题重开 2 次升级用户"],["§8 问题清单 7","跳过涉及 P0 片 TC 时显式提示「门禁不可达成」交用户裁决口径"]],check:"—",log:"issues.md 状态机",code:"subagent 修复 / 验收"},
+  {id:'V06',name:"门禁 + G6 覆盖率评分卡",type:'ai',h:['y','门禁结论人确认'],s:['n','否'],inp:"coverage 终态",out:"P0 100% 判定；G6 分数（P0 通过率 50 / 总通过率 30 / 遗留登记 20）",next:"P0 = 100% → V07",prompt:[["defaults §13","P0 切片 100% 通过；P1/P2 允许遗留，须记原因与责任人"],["defaults §4.1 G6","P0 通过率 50 · 总通过率 30 · 遗留登记完整 20；否决项：P0 < 100%"]],check:"P0 = 100%",log:"decisions.md +1；scorecard.md G6 行"},
+  {id:'V07',name:"业务验收 + G7",type:'human',h:['y','是（验收人打分）'],s:['n','否'],inp:"coverage.md + issues 终态",out:"逐片签字；G7 分数（逐片签字率 60 / 遗留处理 40）",next:"结束；或 → 分支 B 继续完善",prompt:[["SKILL §8 验证 7（V1.10）","门禁由人确认后进入业务验收，验收人逐片签字；G7 人打分，AI 只统计；七卡齐全，scorecard.md 即全程质量曲线"]],check:"—",log:"scorecard.md G7 行"},
+ ]},
+};
+
+// ---------- helpers ----------
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const byLane = l => STEPS.filter(s => s.lane === l);
+const H = { y: ['👤 人决策：是', 'h'], c: ['👤 人决策：条件', 'h'], n: ['👤 无需人', 'h no'] };
+const S = { y: ['⤼ 可跳过', 's'], c: ['⤼ 条件跳过', 's'], n: ['⤼ 不可跳', 's no'] };
+function badges(st) { return `<span class="tb ty-${st.type}">${TYPE[st.type][0]}</span><span class="b ${H[st.h[0]][1]}">${H[st.h[0]][0]}</span><span class="b ${S[st.s[0]][1]}">${S[st.s[0]][0]}</span>`; }
+function chip(st) { return `<div class="chip ty-${st.type}" data-d="${st.id}"><span class="id">${st.id}${st.g ? `<span class="gb">${st.g}</span>` : ''}</span><span class="nm">${esc(st.name)}</span>${st.out ? `<span class="sn">→ ${esc(st.out)}</span>` : ''}<span class="mk">${st.h[0] !== 'n' ? '👤' : ''}${st.s[0] !== 'n' ? '⤼' : ''}</span></div>`; }
+function laneBox(l) {
+  const [nm, col] = LANES[l], items = byLane(l);
+  return `<div class="lane" style="--c:${col}"><div class="lt" data-go="${l}"><span style="color:${col}">${nm}</span><span class="cnt">S${items[0].id.slice(1)}–S${items[items.length - 1].id.slice(1)} · ${items.length} 步</span></div><div class="chips">${items.map(chip).join('')}</div></div>`;
+}
+// ---------- legend ----------
+document.getElementById('lg').innerHTML = Object.entries(TYPE).map(([k, [n]]) => `<span class="li ty-${k}"><i class="sw"></i>${n}</span>`).join('') + '<span class="li">👤 人参与 · ⤼ 可跳过</span><span class="li"><span class="gb">G1~G5</span> 门禁评分卡 · 5 道 · 22 评分点（defaults §4.1）· G6/G7 属开发期</span>';
+// ---------- overview ----------
+const r1 = ['zero', 'one', 'two'], r2 = ['three', 'write', 'slice'], r3 = ['score', 'dor', 'rel'];
+const rowHtml = ls => ls.map(l => `${laneBox(l)}`).join('<div class="arrow">→</div>');
+const rowCols = ls => ls.map(l => byLane(l).length + 'fr').join(' 22px ');
+document.getElementById('ovw').innerHTML = `
+<div class="row" style="grid-template-columns:${rowCols(r1)}">${rowHtml(r1)}</div>
+<div class="row" style="grid-template-columns:${rowCols(r2)}">${rowHtml(r2)}</div>
+<div class="row" style="grid-template-columns:${rowCols(r3)} 190px">${rowHtml(r3)}<div class="term">✅ 研发可开发<small>S51 基线建立 · 本流程终点<br>G1~G5 五卡已签 · 研发按切片排期</small></div></div>`;
+// ---------- flow pages ----------
+function nodeHtml(st) {
+  return `<div class="node ty-${st.type}${st.g ? ' ty-g' : ''}" data-d="${st.id}"><div class="n1"><span class="id">${st.id}</span><span class="nm">${esc(st.name)}</span>${st.g ? `<span class="gb">${st.g} 评分卡</span>` : ''}</div><div class="n2"><span class="io"><b>入</b>${esc(st.inp)}</span><span class="ar">→</span><span class="io o"><b>出</b>${esc(st.out)}</span></div><div class="n3">${badges(st)}</div></div>`;
+}
+function edgeHtml(st) { return `<div class="edge"><span></span><div><div class="ar">↓</div><div class="cond">${esc(st.next)}</div></div></div>`; }
+function laneFlow(l) { const [nm, col] = LANES[l], items = byLane(l); return `<div class="grp" style="--c:${col}"><div class="gh" style="color:${col}">${nm} · ${items[0].id}–${items[items.length - 1].id}</div>${items.map(st => nodeHtml(st) + (st !== items[items.length - 1] ? edgeHtml(st) : '')).join('')}</div>`; }
+for (const [pg, lanes] of Object.entries(PAGES)) {
+  document.getElementById('flow-' + pg).innerHTML = lanes.map(laneFlow).join('');
+  const all = lanes.flatMap(byLane);
+  document.getElementById('sub-' + pg).textContent = `${all[0].id}–${all[all.length - 1].id} · ${all.length} 步 · 人决策 ${all.filter(s => s.h[0] !== 'n').length} · 代码 ${all.filter(s => s.type === 'code').length} · AI 推理 ${all.filter(s => s.type === 'ai').length}`;
+}
+// ---------- branch page ----------
+document.getElementById('brs').innerHTML = Object.values(BRANCH).map(b => `<div class="br" style="--c:#94a3b8"><h3>${b.title}<span class="r">${b.ref} · 触发：${b.when}</span></h3><div class="chips">${b.items.map(st => chip(st)).join('')}</div></div>`).join('');
+// ---------- table ----------
+document.querySelector('#tbl tbody').innerHTML = STEPS.map(st => `<tr class="ty-${st.type}" data-d="${st.id}"><td class="id">${st.id}</td><td>${esc(st.name)}</td><td>${LANES[st.lane][0].split(' · ')[0]}</td><td>${TYPE[st.type][0]}</td><td>${esc(st.h[1])}</td><td>${esc(st.s[1])}</td><td>${esc(st.out)}</td><td>${st.prompt.map(p => p[0]).join('；')}</td></tr>`).join('');
+// ---------- all items index ----------
+const ALL = {}; STEPS.forEach(s => ALL[s.id] = s); Object.values(BRANCH).forEach(b => b.items.forEach(s => { s.branch = b; ALL[s.id] = s; }));
+// ---------- overlay ----------
+const ov = document.getElementById('ov');
+const set = (id, v) => { document.getElementById(id).innerHTML = v || '—'; };
+function openOv(id) {
+  const d = ALL[id]; if (!d) return;
+  document.getElementById('ovid').textContent = d.id;
+  document.getElementById('ovid').style.setProperty('--c', `var(--c)`);
+  document.getElementById('ovt').textContent = d.name;
+  document.getElementById('ovr').textContent = d.branch ? `${d.branch.title} · ${d.branch.ref}` : `${LANES[d.lane][0]} · ${byLane(d.lane)[0].id}–${byLane(d.lane).slice(-1)[0].id}`;
+  const ty = document.getElementById('ovtype'); ty.className = 'tb ty-' + d.type; ty.textContent = TYPE[d.type][0];
+  document.getElementById('ovh').style.setProperty('--c', getComputedStyle(ty).getPropertyValue('--c'));
+  document.getElementById('ovid').style.color = getComputedStyle(ty).getPropertyValue('--c');
+  set('kIn', esc(d.inp)); set('kOut', esc(d.out)); set('kState', esc(d.state)); set('kNext', esc(d.next));
+  set('kType', `<b>${TYPE[d.type][0]}</b> — ${TYPE[d.type][1]}`);
+  set('kHuman', `${d.h[0] === 'y' ? '🔴' : d.h[0] === 'c' ? '🟡' : '⚪'} ${esc(d.h[1])}`);
+  set('kSkip', `${d.s[0] === 'y' ? '🟢' : d.s[0] === 'c' ? '🟡' : '⚪'} ${esc(d.s[1])}`);
+  set('kChk', esc(d.check)); set('kLog', esc(d.log));
+  set('kPrompt', d.prompt.map(([r, t]) => `<div class="q"><span class="ref">${esc(r)}</span><br>${esc(t)}</div>`).join(''));
+  const cw = document.getElementById('kCodeWrap');
+  if (d.code) { cw.style.display = ''; set('kCode', `<div class="code">${esc(d.code)}</div>`); } else cw.style.display = 'none';
+  ov.classList.add('on');
+}
+function closeOv() { ov.classList.remove('on'); }
+document.getElementById('ovx').onclick = closeOv;
+ov.addEventListener('click', e => { if (e.target === ov) closeOv(); });
+// ---------- deck ----------
+const NAV = [['ov', '总览'], ['P1', '零 初始化'], ['P2', '一定位+拆分+二资产'], ['P3', '三迭代+编写'], ['P4', '拆片'], ['P5', '评分+DoR'], ['P6', '发布'], ['P7', '分支'], ['P8', '总表']];
+const NAVC = { ov: '#e2e8f0', P1: '#94a3b8', P2: '#f87171', P3: '#facc15', P4: '#4ade80', P5: '#38bdf8', P6: '#e879f9', P7: '#94a3b8', P8: '#94a3b8' };
+const topBar = document.getElementById('top');
+NAV.forEach(([id, nm]) => { const a = document.createElement('span'); a.className = 'ly'; a.dataset.l = id; a.textContent = nm; a.style.color = NAVC[id]; a.onclick = () => goLayer(id); topBar.appendChild(a); });
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+  document.getElementById('pg').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  const l = slides[cur].dataset.l;
+  document.querySelectorAll('#top .ly').forEach(a => a.classList.toggle('on', a.dataset.l === l));
+  closeOv();
+}
+function goLayer(id) { const i = slides.findIndex(s => s.dataset.l === id); if (i >= 0) show(i); }
+const LANE2PAGE = { zero: 'P1', one: 'P2', two: 'P2', three: 'P3', write: 'P3', slice: 'P4', score: 'P5', dor: 'P5', rel: 'P6' };
+document.getElementById('deck').addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { goLayer(LANE2PAGE[g.dataset.go]); return; }
+  const c = e.target.closest('[data-d]'); if (c) openOv(c.dataset.d);
+});
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeOv(); return; }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+});
+let wt = 0; document.getElementById('deck').addEventListener('wheel', e => { e.preventDefault(); const n = Date.now(); if (n - wt < 450) return; wt = n; show(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
+show(0);
+</script>
 </body>
 </html>

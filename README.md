@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.11**（本版为模板内容变更，流程本体沿用：撤 PRD 模块 09——业务对象/状态机/业务约束统一登记 globals/domain-model.md；模块 10 无 UI 豁免——MCP/纯后端需求标「模块 10 不适用」，check 豁免原型覆盖，见 [`docs/flow/flow-v0.5.11.md`](docs/flow/flow-v0.5.11.md)；上一版「四载体联动」节点见 [`docs/flow/flow-v0.5.10.md`](docs/flow/flow-v0.5.10.md)；主干全图沿用 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
+**当前流程图快照：v0.5.13**（本版为流程细节变更：编写段增 S26「提示性话术清单」——原型小字提取到迭代内 `copy.md`，逐条三选一（正式文案 / 【需求】前缀归 PRD / 删除不留存），待决策 = 0 才能过 DoR 第 7 项；主干 51 步 / 9 段，逐步总表见 [`docs/flow/flow-v0.5.13.md`](docs/flow/flow-v0.5.13.md)；HTML 全图见 [`docs/flow/flow-current.html`](docs/flow/flow-current.html)。上一版流程结构变更「终点收口研发可开发 + 五道门禁评分卡」见 [`docs/flow/flow-v0.5.12.md`](docs/flow/flow-v0.5.12.md)；更早的模板变更见 [`docs/flow/flow-v0.5.11.md`](docs/flow/flow-v0.5.11.md)，主干历史全图 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
