@@ -562,17 +562,30 @@ function checkTemplateId(file, lines, issues) {
   }
 }
 
-function checkPrototypeCoverage(file, lines, issues) {
-  const dir = path.dirname(file);
-  let start = -1;
+// 定位 PRD 章节区间起点（V1.14 双兼容：旧结构 07/10，新结构 06 功能需求设计）
+function findSectionStart(lines, titles) {
   for (let i = 0; i < lines.length; i++) {
-    if (/^##\s*10(\s|\.|、|：|$)/.test(lines[i])) { start = i + 1; break; }
+    const m = lines[i].match(/^##\s+(.*)$/);
+    if (!m) continue;
+    const name = m[1].trim().replace(/^\d+\s*/, ''); // 剩编号前缀：「08 验收标准」→「验收标准」
+    for (const t of titles) if (name.startsWith(t)) return i + 1;
   }
-  if (start < 0) return;
+  return -1;
+}
+
+function sectionEnd(lines, start) {
   let end = lines.length;
   for (let i = start; i < lines.length; i++) {
     if (/^##\s/.test(lines[i])) { end = i; break; }
   }
+  return end;
+}
+
+function checkPrototypeCoverage(file, lines, issues) {
+  const dir = path.dirname(file);
+  const start = findSectionStart(lines, ['交互设计', '功能需求设计']); // 旧结构「10 交互设计」/ 新结构「06 功能需求设计」
+  if (start < 0) return;
+  const end = sectionEnd(lines, start);
   const ENT = /^###\s*(页面|弹窗|弹层|浮层|抽屉|提示层|轻提示|气泡|悬浮卡片)\s*(P-\d+)\s*/;
   const subHeads = [];
   for (let i = start; i < end; i++) if (/^###\s/.test(lines[i])) subHeads.push(i);
@@ -583,7 +596,7 @@ function checkPrototypeCoverage(file, lines, issues) {
   }
   const listRows = new Map();
   const secText = lines.slice(start, end).join('\n');
-  if (/无\s*UI\s*交互实体|模块\s*10\s*不适用/.test(secText)) {
+  if (/无\s*UI\s*交互实体|模块\s*10\s*不适用|模块\s*06\s*豁免/.test(secText)) {
     return; // 无 UI 需求豁免：不建清单、不出原型（MCP/纯后端类需求）
   }
   for (const i of subHeads) {
@@ -647,15 +660,9 @@ const DETAIL_REQUIRED = ['数据来源与口径', '按钮与操作流'];
 const DETAIL_STATUS = ['明确', '待拍板', '不适用'];
 
 function checkDetailMatrix(file, lines, issues, notes) {
-  let start = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (/^##\s*07(\s|\.|、|：|$)/.test(lines[i])) { start = i + 1; break; }
-  }
+  const start = findSectionStart(lines, ['功能详细说明', '功能需求设计']); // 旧结构「07 功能详细说明」/ 新结构「06 功能需求设计」
   if (start < 0) return; // required 章节缺失由模板标识检查负责
-  let end = lines.length;
-  for (let i = start; i < lines.length; i++) {
-    if (/^##\s/.test(lines[i])) { end = i; break; }
-  }
+  const end = sectionEnd(lines, start);
   const fnHeads = [];
   for (let i = start; i < end; i++) {
     const m = lines[i].match(/^###\s*功能\s*(F-\d+)/);
@@ -716,6 +723,74 @@ function checkDetailMatrix(file, lines, issues, notes) {
   }
 }
 
+// ---------- 06 功能需求设计内部结构完整性（V1.14，仅新结构） ----------
+function checkSection06(file, lines, issues) {
+  const start = findSectionStart(lines, ['功能需求设计']);
+  if (start < 0) return; // 旧结构不查 6.x
+  const end = sectionEnd(lines, start);
+  const secText = lines.slice(start, end).join('\n');
+  const noUi = /无\s*UI\s*交互实体|模块\s*06\s*豁免/.test(secText);
+  const must = [
+    { re: /端到端业务流程|主流程/, id: '6.1', name: '端到端业务流程' },
+    { re: /###\s*交互实体清单/, id: '6.2', name: '页面与交互实体（含实体清单）' },
+    { re: /^###\s*功能\s*F-\d+/m, id: '6.3', name: '功能详细说明（至少一个功能卡）' },
+    { re: /业务规则（本需求|BR-\d{3}/, id: '6.4', name: '业务规则（本需求新增 / 变更）' },
+    { re: /异常处理（本需求|场景\s*\|\s*触发条件/, id: '6.5', name: '异常处理（本需求新增）' },
+  ];
+  for (const m of must) {
+    if (m.id === '6.2' && noUi) continue; // 无 UI 豁免
+    if (!m.re.test(secText)) {
+      issues.push({ file, line: start, type: '章节结构', msg: `功能需求设计缺小节：${m.id} ${m.name}（V1.14 模板必备）` });
+    }
+  }
+}
+
+// ---------- AC ↔ 功能映射（V1.14：验收与功能/原型对齐） ----------
+function checkAcCoverage(file, lines, issues, notes) {
+  const acStart = findSectionStart(lines, ['验收标准']);
+  if (acStart < 0) return;
+  const acEnd = sectionEnd(lines, acStart);
+  const acSec = lines.slice(acStart, acEnd);
+  let tbl = -1, colIdx = -1;
+  for (let i = 0; i < acSec.length; i++) {
+    if (/^\|\s*验收编号\s*\|/.test(acSec[i].trim())) {
+      const cells = acSec[i].split('|').map((c) => c.trim());
+      colIdx = cells.indexOf('覆盖功能');
+      tbl = i;
+      break;
+    }
+  }
+  if (tbl < 0 || colIdx < 0) return; // 旧结构无「覆盖功能」列，跳过（旧 PRD 兼容）
+  const fnStart = findSectionStart(lines, ['功能详细说明', '功能需求设计']);
+  const fnIds = new Set();
+  if (fnStart >= 0) {
+    const fnEnd = sectionEnd(lines, fnStart);
+    for (let i = fnStart; i < fnEnd; i++) {
+      const m = lines[i].match(/^###\s*功能\s*(F-\d+)/);
+      if (m) fnIds.add(m[1]);
+    }
+  }
+  const covered = new Set();
+  for (let i = tbl + 2; i < acSec.length; i++) {
+    const t = acSec[i].trim();
+    if (!t.startsWith('|')) break;
+    if (/^\|[\s:|-]+\|$/.test(t) || /〈示例/.test(t)) continue;
+    const cells = t.split('|').map((c) => c.trim());
+    const refs = (cells[colIdx] || '').match(/F-\d{3}/g) || [];
+    for (const r of refs) {
+      covered.add(r);
+      if (fnIds.size && !fnIds.has(r)) {
+        issues.push({ file, line: acStart + i + 1, type: '验收对齐', msg: `AC 引用了不存在的功能编号 ${r}（6.3 中无此功能卡）` });
+      }
+    }
+  }
+  for (const id of fnIds) {
+    if (!covered.has(id)) {
+      (release ? issues : notes).push({ file, line: acStart + 1, type: '验收对齐', msg: `功能 ${id} 未被任何 AC 覆盖（「覆盖功能」列填 F-xxx，每个功能至少一条 AC；${release ? 'release 模式计异常' : '草稿期提醒'}）` });
+    }
+  }
+}
+
 let release = false; // --release 模式（cmdCheck 置位，checkProcessTraces 读取）
 
 // 过程痕迹：正文里的讨论过程、确认时间线、来源批注、未定项。
@@ -725,10 +800,10 @@ const TRACE_PATTERNS = [
   { re: /摘自|原始手稿|手稿整理稿/, msg: '来源批注（摘自/原始手稿），应只写 decisions.md' },
   { re: /待完善|待补充|待整理/, msg: '未完成标记，应只写 decisions.md' },
   { re: /(用户|产品|领导)?已确认[（(]\d{4}-\d{2}-\d{2}/, msg: '确认时间线，正文只留结论不写确认时间' },
-  { re: /本版改为|本期改为|本次改为|相比上版/, msg: '版本间叙述，应只写模块 15 变更记录' },
+  { re: /本版改为|本期改为|本次改为|相比上版/, msg: '版本间叙述，应只写评审与变更记录的变更记录表' },
   { re: /需产品确认|待讨论|待对齐/, msg: '过程措辞，应只写 decisions.md' },
   { re: /〈示例[^〉]*〉/, msg: '模板示例残留，发布前删除', releaseOnly: true },
-  { re: /待定|待补|待确认|待填写|待核对|占位/, msg: '未定项，应集中登记模块 15「待定项」表并在发布前清零' },
+  { re: /待定|待补|待确认|待填写|待核对|占位/, msg: '未定项，应集中登记「待定项」表（评审与变更记录模块）并在发布前清零' },
 ];
 function getDocState(lines) {
   const ver = lines.find((l) => /^\|\s*文档版本\s*\|/.test(l));
@@ -762,7 +837,7 @@ function checkProcessTraces(file, lines, issues, notes) {
     }
   });
   if (pendingRows > 0) {
-    (release ? issues : notes).push({ file, line: 0, type: '待定项', msg: `模块 15「待定项」表有 ${pendingRows} 项未关闭，发布前需拍板或转遗留问题` });
+    (release ? issues : notes).push({ file, line: 0, type: '待定项', msg: `「待定项」表有 ${pendingRows} 项未关闭，发布前需拍板或转遗留问题` });
   }
   if (doc.isBaseline) {
     const ok = /^V\d+\.\d+(\.\d+)?$/.test(doc.version) && !/^V0/.test(doc.version);
@@ -822,7 +897,9 @@ function cmdCheck(argv) {
     checkTimes(file, lines, issues, now);
     if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkPrototypeCoverage(file, lines, issues);
+    if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkSection06(file, lines, issues);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkDetailMatrix(file, lines, issues, notes);
+    if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkAcCoverage(file, lines, issues, notes);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkProcessTraces(file, lines, issues, notes);
   }
 
