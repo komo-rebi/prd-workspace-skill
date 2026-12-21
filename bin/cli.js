@@ -586,6 +586,11 @@ function checkPrototypeCoverage(file, lines, issues) {
   const start = findSectionStart(lines, ['交互设计', '功能需求设计']); // 旧结构「10 交互设计」/ 新结构「06 功能需求设计」
   if (start < 0) return;
   const end = sectionEnd(lines, start);
+  const secText = lines.slice(start, end).join('\n');
+  if (/无\s*UI\s*交互实体|模块\s*10\s*不适用|模块\s*06\s*豁免/.test(secText)) {
+    return; // 无 UI 需求豁免：不建清单、不出原型（MCP/纯后端类需求）
+  }
+  if (/页面与功能映射/.test(secText)) return checkV15Prototype(file, lines, start, end, issues);
   const ENT = /^###\s*(页面|弹窗|弹层|浮层|抽屉|提示层|轻提示|气泡|悬浮卡片)\s*(P-\d+)\s*/;
   const subHeads = [];
   for (let i = start; i < end; i++) if (/^###\s/.test(lines[i])) subHeads.push(i);
@@ -595,10 +600,6 @@ function checkPrototypeCoverage(file, lines, issues) {
     if (m) heads.push({ i, type: m[1], id: m[2], title: lines[i].slice(3).trim() });
   }
   const listRows = new Map();
-  const secText = lines.slice(start, end).join('\n');
-  if (/无\s*UI\s*交互实体|模块\s*10\s*不适用|模块\s*06\s*豁免/.test(secText)) {
-    return; // 无 UI 需求豁免：不建清单、不出原型（MCP/纯后端类需求）
-  }
   for (const i of subHeads) {
     if (!/^###\s*交互实体清单/.test(lines[i])) continue;
     let j = i + 1;
@@ -659,10 +660,67 @@ const DETAIL_DIMENSIONS = ['数据来源与口径', '查询与列表行为', '�
 const DETAIL_REQUIRED = ['数据来源与口径', '按钮与操作流'];
 const DETAIL_STATUS = ['明确', '待拍板', '不适用'];
 
+// ---------- V1.15 功能自包含结构校验 ----------
+// 新结构（页面与功能映射 + 功能节七张分表）专用；旧结构（交互实体清单 + 细节清单）走原逻辑，双兼容。
+const FN_TABLES = [
+  { mark: '① 数据与字段', name: '数据与字段（数据来源/字段格式/展示口径/计算排序）', req: true },
+  { mark: '② 控件与交互', name: '控件与交互（类型/搜索多选匹配逻辑/默认值）', req: true },
+  { mark: '③ 状态与流转', name: '状态与流转（状态枚举/进入与切换条件）', req: true },
+  { mark: '④ 按钮与操作流', name: '按钮与操作流（出现时机/可点击条件/弹窗步骤）', req: true },
+  { mark: '⑤ 规则与异常', name: '规则与异常（原文+角标 BR/EX/边界值）', req: true },
+  { mark: '⑥ 策略与配置', name: '策略与配置（骨架与可变/内容填法）', req: true },
+  { mark: '⑦ 权限与埋点', name: '权限与埋点（适用时）', req: false },
+];
+
+function checkV15Prototype(file, lines, start, end, issues) {
+  // 页面与功能映射表：| P-xxx | 类型 | 名称 | 承载功能 | 页面数据来源 | 原型文件 | 状态 |
+  let tbl = -1;
+  for (let i = start; i < end; i++) {
+    if (/^\|\s*编号\s*\|\s*类型\s*\|/.test(lines[i].trim())) { tbl = i; break; }
+  }
+  if (tbl < 0) {
+    issues.push({ file, line: start, type: '原型覆盖', msg: '缺「页面与功能映射」表（页面/弹窗/弹层/抽屉集中列出，含承载功能与页面数据来源列）' });
+    return;
+  }
+  const dir = path.dirname(file);
+  let rows = 0;
+  for (let i = tbl + 2; i < end; i++) {
+    const t = lines[i].trim();
+    if (!t.startsWith('|')) break;
+    if (!/^\|\s*P-\d+\s*\|/.test(t)) continue;
+    if (/〈示例/.test(t)) continue;
+    rows += 1;
+    const cells = t.split('|').map((c) => c.trim());
+    const id = cells[1], type = cells[2], fn = cells[4], src = cells[5], pf = cells[6], status = cells[7] || '';
+    const pos = { file, line: i + 1 };
+    if (/待核对|待定|待补/.test(status)) {
+      issues.push({ ...pos, type: '原型覆盖', msg: `映射表 ${id} 状态为「${status}」，未完成核对` });
+    }
+    if (type === '页面' && (!src || /^〈/.test(src))) {
+      issues.push({ ...pos, type: '页面数据来源', msg: `映射表 ${id} 页面数据来源为空（新页面先讲数据来源再讲功能：每个数据区从哪来必须写清，V1.15）` });
+    }
+    const refs = (pf || '').match(/prototype\/[^\s)"'）|]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
+    if (!refs.length && !/无原型/.test(status)) {
+      issues.push({ ...pos, type: '原型覆盖', msg: `映射表 ${id}（${type}）无原型链接且未标注「无原型」` });
+      continue;
+    }
+    for (const r of refs) {
+      if (!fs.existsSync(path.join(dir, r))) {
+        issues.push({ ...pos, type: '原型覆盖', msg: `映射表 ${id} 引用的原型文件不存在：${r}` });
+      }
+    }
+  }
+  if (!rows) {
+    issues.push({ file, line: tbl + 1, type: '原型覆盖', msg: '「页面与功能映射」表为空（逐行列页面/弹窗实体，不留空表）' });
+  }
+}
+
 function checkDetailMatrix(file, lines, issues, notes) {
   const start = findSectionStart(lines, ['功能详细说明', '功能需求设计']); // 旧结构「07 功能详细说明」/ 新结构「06 功能需求设计」
   if (start < 0) return; // required 章节缺失由模板标识检查负责
   const end = sectionEnd(lines, start);
+  const secAll = lines.slice(start, end).join('\n');
+  if (/####\s*详细说明表|页面与功能映射/.test(secAll)) return checkV15FunctionUnits(file, lines, start, end, issues, notes);
   const fnHeads = [];
   for (let i = start; i < end; i++) {
     const m = lines[i].match(/^###\s*功能\s*(F-\d+)/);
@@ -723,24 +781,95 @@ function checkDetailMatrix(file, lines, issues, notes) {
   }
 }
 
-// ---------- 06 功能需求设计内部结构完整性（V1.14，仅新结构） ----------
+// V1.15 功能自包含：每功能四小节 + 七张分表（16 维度），规则/异常写原文+角标
+function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
+  const fnHeads = [];
+  for (let i = start; i < end; i++) {
+    const m = lines[i].match(/^###\s*功能\s*(F-\d+)/);
+    if (m) fnHeads.push({ i, id: m[1] });
+  }
+  if (!fnHeads.length) {
+    issues.push({ file, line: start, type: '功能明细', msg: '6.2 功能明细下无任何功能节（### 功能 F-xxx，每个功能一节自包含）' });
+    return;
+  }
+  const FN_HEADS = ['功能描述', '业务流程', '交互说明', '详细说明表'];
+  for (let n = 0; n < fnHeads.length; n++) {
+    const h = fnHeads[n];
+    const stop = n + 1 < fnHeads.length ? fnHeads[n + 1].i : end;
+    const sec = lines.slice(h.i, stop);
+    const secText = sec.join('\n');
+    for (const hn of FN_HEADS) {
+      if (!new RegExp('####\\s*' + hn.replace(/[（）()]/g, '\\$&')).test(secText)) {
+        issues.push({ file, line: h.i + 1, type: '功能明细', msg: `功能 ${h.id} 缺「#### ${hn}」小节（功能自包含四小节：描述/业务流程/交互说明/详细说明表）` });
+      }
+    }
+    if (/本功能无额外细节/.test(secText)) continue; // 豁免行：仍要求四小节齐全（上面已查）
+    for (const t of FN_TABLES) {
+      const idx = sec.findIndex((l) => l.includes(t.mark));
+      if (idx < 0) {
+        (t.req ? issues : notes).push({ file, line: h.i + 1, type: '功能明细', msg: `功能 ${h.id} 缺分表「${t.mark}」（覆盖：${t.name}；${t.req ? '必备' : '适用时提供，不适用可省'}）` });
+        continue;
+      }
+      // 表下方必须有非空表体：至少 1 行数据或「N/A」声明，示例行不算
+      let body = 0, na = false;
+      for (let j = idx + 1; j < sec.length; j++) {
+        const line = sec[j];
+        if (/^####|^\*\*|^###/.test(line.trim()) && j > idx + 1) break;
+        if (j <= idx + 2) continue; // 跳过表头行与分隔行，只数真实数据行
+        const tt = line.trim();
+        if (!tt.startsWith('|')) continue;
+        if (/^\|[\s:|-]+\|$/.test(tt)) continue;
+        if (/〈示例/.test(tt)) continue;
+        if (/N\/A|不涉及|不适用/.test(tt)) { na = true; break; }
+        body += 1;
+      }
+      if (body === 0 && !na) {
+        issues.push({ file, line: h.i + idx + 1, type: '功能明细', msg: `功能 ${h.id} 分表「${t.mark}」为空（填细节行；不涉及写一行「本功能不涉及（N/A）」，确无额外细节写「本功能无额外细节」+理由）` });
+      }
+    }
+    // 规则与异常表角标列：只填了编号没写原文 → 异常（禁止只写编号不写原文）
+    const reIdx = sec.findIndex((l) => l.includes('⑤ 规则与异常'));
+    if (reIdx >= 0 && !/本功能无额外细节/.test(secText)) {
+      for (let j = reIdx + 1; j < sec.length; j++) {
+        const line = sec[j];
+        if (/^####|^\*\*|^###/.test(line.trim()) && j > reIdx + 1) break;
+        const tt = line.trim();
+        if (!tt.startsWith('|') || /^\|[\s:|-]+\|$/.test(tt) || /〈示例/.test(tt)) continue;
+        const cells = tt.split('|').map((c) => c.trim());
+        const cond = cells[2] || '', res = cells[3] || '', mark = cells[5] || '';
+        if (/^\[[A-Z]{2}-\d{3}\]$/.test(mark) && /^〈/.test(cond + res)) {
+          issues.push({ file, line: h.i + j + 1, type: '功能明细', msg: `功能 ${h.id} 规则/异常行只写编号角标未写原文（条件与处理结果须写完整原文，编号仅作追溯角标，V1.15）` });
+        }
+      }
+    }
+  }
+}
+
+// ---------- 06 功能需求设计内部结构完整性（V1.14/V1.15） ----------
 function checkSection06(file, lines, issues) {
   const start = findSectionStart(lines, ['功能需求设计']);
   if (start < 0) return; // 旧结构不查 6.x
   const end = sectionEnd(lines, start);
   const secText = lines.slice(start, end).join('\n');
   const noUi = /无\s*UI\s*交互实体|模块\s*06\s*豁免/.test(secText);
-  const must = [
-    { re: /端到端业务流程|主流程/, id: '6.1', name: '端到端业务流程' },
-    { re: /###\s*交互实体清单/, id: '6.2', name: '页面与交互实体（含实体清单）' },
-    { re: /^###\s*功能\s*F-\d+/m, id: '6.3', name: '功能详细说明（至少一个功能卡）' },
-    { re: /业务规则（本需求|BR-\d{3}/, id: '6.4', name: '业务规则（本需求新增 / 变更）' },
-    { re: /异常处理（本需求|场景\s*\|\s*触发条件/, id: '6.5', name: '异常处理（本需求新增）' },
-  ];
+  const v15 = /页面与功能映射/.test(secText);
+  const must = v15
+    ? [
+        { re: /端到端总流程/, id: '6.1', name: '公共层·端到端总流程' },
+        { re: /####\s*页面与功能映射/, id: '6.1', name: '公共层·页面与功能映射（含页面数据来源列）' },
+        { re: /^###\s*功能\s*F-\d+/m, id: '6.2', name: '功能明细（至少一个功能节，自包含）' },
+      ]
+    : [
+        { re: /端到端业务流程|主流程/, id: '6.1', name: '端到端业务流程' },
+        { re: /###\s*交互实体清单/, id: '6.2', name: '页面与交互实体（含实体清单）' },
+        { re: /^###\s*功能\s*F-\d+/m, id: '6.3', name: '功能详细说明（至少一个功能卡）' },
+        { re: /业务规则（本需求|BR-\d{3}/, id: '6.4', name: '业务规则（本需求新增 / 变更）' },
+        { re: /异常处理（本需求|场景\s*\|\s*触发条件/, id: '6.5', name: '异常处理（本需求新增）' },
+      ];
   for (const m of must) {
-    if (m.id === '6.2' && noUi) continue; // 无 UI 豁免
+    if (m.re.source.includes('页面与功能映射') && noUi) continue; // 无 UI 豁免
     if (!m.re.test(secText)) {
-      issues.push({ file, line: start, type: '章节结构', msg: `功能需求设计缺小节：${m.id} ${m.name}（V1.14 模板必备）` });
+      issues.push({ file, line: start, type: '章节结构', msg: `功能需求设计缺小节：${m.id} ${m.name}（${v15 ? 'V1.15' : 'V1.14'} 模板必备）` });
     }
   }
 }
