@@ -804,6 +804,9 @@ function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
       }
     }
     if (/本功能无额外细节/.test(secText)) continue; // 豁免行：仍要求四小节齐全（上面已查）
+    if (/\/api\/|(GET|POST|PUT|DELETE)\s+\/|配置中心\s*[`:]/.test(secText)) {
+      notes.push({ file, line: h.i + 1, type: "功能明细", msg: `功能 ${h.id} 疑似含研发设计细节（接口路径 / 配置 key）——PRD 只写业务口径（从哪来/谁产生/什么条件），接口与字段定义进技术方案（V1.16 边界）` });
+    }
     for (const t of FN_TABLES) {
       const idx = sec.findIndex((l) => l.includes(t.mark));
       if (idx < 0) {
