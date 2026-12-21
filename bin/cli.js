@@ -625,6 +625,9 @@ function checkPrototypeCoverage(file, lines, issues) {
     const stop = idx + 1 < subHeads.length ? subHeads[idx + 1] : end;
     const sec = lines.slice(h.i, stop).join('\n');
     const refs = sec.match(/prototype\/[^\s)"'）]+?\.(?:html|htm|png|jpg|jpeg|svg)/g) || [];
+    if (h.type === '页面' && !sec.includes('页面数据来源')) {
+      issues.push({ file, line: h.i + 1, type: '页面数据来源', msg: '页面 ' + h.id + '（' + h.title + '）缺「页面数据来源」行（页面小节第一行：数据区来源 / 状态域划分，V1.13）' });
+    }
     if (!refs.length && !/无原型/.test(sec)) {
       issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: '交互实体 ' + h.type + ' ' + h.id + '（' + h.title + '）无原型链接且未标注「无原型」' });
       continue;
@@ -632,6 +635,82 @@ function checkPrototypeCoverage(file, lines, issues) {
     for (const r of refs) {
       if (!fs.existsSync(path.join(dir, r))) {
         issues.push({ file, line: h.i + 1, type: '原型覆盖', msg: '引用的原型文件不存在：' + r });
+      }
+    }
+  }
+}
+
+// ---------- 功能级细节清单（V1.13） ----------
+// 维度枚举三处同步：defaults.md 第 13 节「功能级细节清单」行 + templates/prd-template.md 模块 07 注释 + 此处常量。
+const DETAIL_DIMENSIONS = ['数据来源与口径', '查询与列表行为', '控件交互', '计算', '状态机', '按钮与操作流', '文案与提示', '策略与配置', '边界与异常'];
+const DETAIL_REQUIRED = ['数据来源与口径', '按钮与操作流'];
+const DETAIL_STATUS = ['明确', '待拍板', '不适用'];
+
+function checkDetailMatrix(file, lines, issues, notes) {
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^##\s*07(\s|\.|、|：|$)/.test(lines[i])) { start = i + 1; break; }
+  }
+  if (start < 0) return; // required 章节缺失由模板标识检查负责
+  let end = lines.length;
+  for (let i = start; i < lines.length; i++) {
+    if (/^##\s/.test(lines[i])) { end = i; break; }
+  }
+  const fnHeads = [];
+  for (let i = start; i < end; i++) {
+    const m = lines[i].match(/^###\s*功能\s*(F-\d+)/);
+    if (m) fnHeads.push({ i, id: m[1] });
+  }
+  for (let n = 0; n < fnHeads.length; n++) {
+    const h = fnHeads[n];
+    const stop = n + 1 < fnHeads.length ? fnHeads[n + 1].i : end;
+    const sec = lines.slice(h.i, stop);
+    if (/无额外细节/.test(sec.join('\n'))) continue; // 豁免行
+    let tbl = -1;
+    for (let i = 0; i < sec.length; i++) {
+      if (/^\|\s*编号\s*\|\s*维度\s*\|/.test(sec[i].trim())) { tbl = i; break; }
+    }
+    if (tbl < 0) {
+      issues.push({ file, line: h.i + 1, type: '细节清单', msg: `功能 ${h.id} 缺「细节清单」表（模块 07 主表后必须跟；确无细节写一行「无额外细节」豁免）` });
+      continue;
+    }
+    const dims = new Map();
+    let rows = 0;
+    for (let i = tbl + 2; i < sec.length; i++) { // 跳过表头 + 分隔行
+      const t = sec[i].trim();
+      if (!t.startsWith('|')) break;
+      if (/^\|[\s:|-]+\|$/.test(t)) continue; // 分隔行
+      const cells = t.split('|').map((c) => c.trim());
+      const id = cells[1] || '';
+      const dim = cells[2] || '';
+      const status = cells[5] || '';
+      if (/〈示例/.test(t)) continue; // 示例行不校验
+      rows += 1;
+      const pos = { file, line: h.i + i + 1 };
+      if (dim && !DETAIL_DIMENSIONS.includes(dim)) {
+        issues.push({ ...pos, type: '细节清单', msg: `功能 ${h.id} 细节维度「${dim}」不在枚举（defaults 第 13 节）：${DETAIL_DIMENSIONS.join(' / ')}` });
+      }
+      if (status && !DETAIL_STATUS.includes(status)) {
+        notes.push({ ...pos, type: '细节清单', msg: `功能 ${h.id} 细节状态「${status}」非规范值（明确 / 待拍板 / 不适用）` });
+      }
+      if (/待拍板/.test(status) && release) {
+        issues.push({ ...pos, type: '细节清单', msg: `功能 ${h.id} 细节「${dim}」仍待拍板，发布前需拍板或转遗留（模块 15）` });
+      }
+      if (id && !/^FD-\d{3}-\d{2}$/.test(id)) {
+        notes.push({ ...pos, type: '细节清单', msg: `功能 ${h.id} 细节编号「${id}」建议格式 FD-〈F 序号三位〉-〈两位序号〉（如 FD-001-01）` });
+      }
+      const e = dims.get(dim) || { rows: 0, na: false };
+      if (/不适用/.test(status) || /不适用/.test(cells[3] || '')) e.na = true; else e.rows += 1;
+      dims.set(dim, e);
+    }
+    if (!rows) {
+      issues.push({ file, line: h.i + tbl + 1, type: '细节清单', msg: `功能 ${h.id} 细节清单表为空（逐行填细节项，不留空表）` });
+      continue;
+    }
+    for (const req of DETAIL_REQUIRED) {
+      const e = dims.get(req);
+      if (!e || (e.rows === 0 && !e.na)) {
+        notes.push({ file, line: h.i + 1, type: '细节清单', msg: `功能 ${h.id} 必查维度「${req}」既无内容也无「不适用」声明，确认是否遗漏` });
       }
     }
   }
@@ -743,6 +822,7 @@ function cmdCheck(argv) {
     checkTimes(file, lines, issues, now);
     if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkPrototypeCoverage(file, lines, issues);
+    if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkDetailMatrix(file, lines, issues, notes);
     if (/[\\/]iterations[\\/]/.test(file) && /(prd)\.md$/.test(file)) checkProcessTraces(file, lines, issues, notes);
   }
 
@@ -763,7 +843,7 @@ function cmdCheck(argv) {
       log(`  - ${rel(it.file)}${pos} ${it.type}：${it.msg}`);
     }
   } else {
-    log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过；交互实体原型覆盖通过');
+    log('  - 全局资产 8/8 齐全；迭代文件齐全；模板标识与必备章节匹配；表格结构与时间通过；交互实体原型覆盖通过；页面数据来源与功能细节清单通过');
   }
   log('【建议动作】');
   const traceNotes = notes.filter((n) => n.type === '过程痕迹' || n.type === '待定项' || n.type === '版本');
@@ -777,7 +857,7 @@ function cmdCheck(argv) {
   }
   const otherNotes = notes.filter((n) => n.type !== '过程痕迹' && n.type !== '待定项' && n.type !== '版本');
   if (otherNotes.length) {
-    for (const n of otherNotes) log(`  - ${n.file}：${n.msg}`);
+    for (const n of otherNotes) log(`  - ${rel(n.file)}${n.line ? `:${n.line}` : ''} ${n.msg}`);
   } else if (!traceNotes.length) {
     log('  - 无');
   }

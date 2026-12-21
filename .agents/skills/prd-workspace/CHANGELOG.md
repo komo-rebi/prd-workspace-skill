@@ -4,6 +4,13 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.16（2026-12-21）——细节清单与页面数据来源（defaults V1.13）
+- **功能级细节清单（模块 07）**：每个功能卡主表后跟「细节清单」表（FD-〈F 序号三位〉-〈两位序号〉），细节跟功能走不另立章节。9 维度枚举：数据来源与口径 / 查询与列表行为 / 控件交互 / 计算 / 状态机 / 按钮与操作流 / 文案与提示 / 策略与配置 / 边界与异常；必查维度：数据来源与口径、按钮与操作流（无内容写「不适用：原因」，不得留空）；状态：明确 / 待拍板（同步登记模块 15）；确无细节写「无额外细节」豁免。
+- **页面数据来源（模块 10）**：每个页面小节第一行为「页面数据来源」——页面内每个数据区的来源接口 / 查询条件 / 状态域划分（如账号异常处理页：待处理账号从哪来、已处理账号从哪来）；新页面先把数据讲清再讲功能。
+- **校验落地（cli，提示词之外再加脚本兜底）**：新增 `checkDetailMatrix`——缺清单表 / 空表 / 维度枚举外计异常；必查维度缺失 / 编号不规范 / 状态非规范计提醒；`--release` 待拍板计异常。页面小节缺「页面数据来源」行计异常。fixtures 全路径验证通过（草稿态 + release 态）。
+- 配套：defaults §7 DoR 第 7 项、§13 两行配置（新增维度三处同步：defaults / 模板注释 / cli 常量）；SKILL §6.1 编写顺序条款 + 红线第 14 条；check-list 五-7 / 六。
+- 流程本体无变化（编写段 S20–S27 内的产出物细化）。
+
 ## v0.5.15（2026-12-21）——装机规范：一个 skill 全机只留一份
 - **安装器默认目标改为 canonical**（用户规则：从 git 下载默认装哪就装哪，不要多份相同 skill）：`prd install / update` 默认目标 `pi` → **`agents` = `~/.agents/skills/prd-workspace`**（git 安装默认位置，pi 1.10+ / Claude Code 等原生读取）；`--target pi/claude` 保留给特殊需要，canonical 已存在时安装前警告「会形成第二份物理副本」。help 与 README 同步。本机已清理：`~/.pi/agent/skills/` 下两份副本移入备份，两 skill 锁文件源已从 local 切到 GitHub（`npx skills update -g` 可更新）。
 - 流程沿用 v0.5.14（装机规范，不涉需求工程流程）。
