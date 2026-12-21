@@ -4,6 +4,10 @@
 > 安装产物：`~/.pi/agent/skills/prd-workspace/`（pnpm/npx 安装或 `prd install` 生成，勿手改）
 > 发版流程：改 `skills/prd-workspace/` → `node bin/cli.js mirror` + `preflight` → 改版本号（package.json + package-lock + 本文件顶部）→ 推送 GitHub → 使用者 `prd update`（从 GitHub 拉，不依赖 npm 发布）
 
+## v0.5.15（2026-12-21）——装机规范：一个 skill 全机只留一份
+- **安装器默认目标改为 canonical**（用户规则：从 git 下载默认装哪就装哪，不要多份相同 skill）：`prd install / update` 默认目标 `pi` → **`agents` = `~/.agents/skills/prd-workspace`**（git 安装默认位置，pi 1.10+ / Claude Code 等原生读取）；`--target pi/claude` 保留给特殊需要，canonical 已存在时安装前警告「会形成第二份物理副本」。help 与 README 同步。本机已清理：`~/.pi/agent/skills/` 下两份副本移入备份，两 skill 锁文件源已从 local 切到 GitHub（`npx skills update -g` 可更新）。
+- 流程沿用 v0.5.14（装机规范，不涉需求工程流程）。
+
 ## v0.5.14（2026-12-18）——验证期发现②
 - **批量操作三段式（defaults V1.12）**：用户要求批量操作不能后台黑盒，必须让用户知道操作了哪些数据、哪些能做、结果如何。
   - `templates/globals/interaction-spec.md` 增「批量操作（三段式）」节：① 选择确认页——回显已选 + 逐项「支持 / 不支持：具体原因」，全部不可操作停在本页，用户确认后才进下一步；② 业务操作页——只对可操作项配置参数（如目标设备、检测项）；③ 结果回显页——逐项对象 + 参数 + 结果，同步显示成功 / 失败，异步显示「已提交」+ 任务入口；禁止静默跳过不可操作项。

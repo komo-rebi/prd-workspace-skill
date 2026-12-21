@@ -6,7 +6,7 @@
 
 ## 工作流程图
 
-**当前流程图快照：v0.5.14**（本版为交互规范内容变更：批量操作三段式——选择确认页 / 业务操作页 / 结果回显页，不得后台黑盒，见 [`docs/flow/flow-v0.5.14.md`](docs/flow/flow-v0.5.14.md)；上一版 v0.5.13 为流程细节变更：编写段增 S26「提示性话术清单」——原型小字提取到迭代内 `copy.md`，逐条三选一（正式文案 / 【需求】前缀归 PRD / 删除不留存），待决策 = 0 才能过 DoR 第 7 项；主干 51 步 / 9 段，逐步总表见 [`docs/flow/flow-v0.5.13.md`](docs/flow/flow-v0.5.13.md)；HTML 全图见 [`docs/flow/flow-current.html`](docs/flow/flow-current.html)。上一版流程结构变更「终点收口研发可开发 + 五道门禁评分卡」见 [`docs/flow/flow-v0.5.12.md`](docs/flow/flow-v0.5.12.md)；更早的模板变更见 [`docs/flow/flow-v0.5.11.md`](docs/flow/flow-v0.5.11.md)，主干历史全图 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
+**当前流程图快照：v0.5.15**（装机规范：一个 skill 全机只留一份，install/update 默认目标改 canonical `~/.agents/skills`，见 [`docs/flow/flow-v0.5.15.md`](docs/flow/flow-v0.5.15.md)；上一版 v0.5.14 为交互规范内容变更：批量操作三段式——选择确认页 / 业务操作页 / 结果回显页，不得后台黑盒，见 [`docs/flow/flow-v0.5.14.md`](docs/flow/flow-v0.5.14.md)；上一版 v0.5.13 为流程细节变更：编写段增 S26「提示性话术清单」——原型小字提取到迭代内 `copy.md`，逐条三选一（正式文案 / 【需求】前缀归 PRD / 删除不留存），待决策 = 0 才能过 DoR 第 7 项；主干 51 步 / 9 段，逐步总表见 [`docs/flow/flow-v0.5.13.md`](docs/flow/flow-v0.5.13.md)；HTML 全图见 [`docs/flow/flow-current.html`](docs/flow/flow-current.html)。上一版流程结构变更「终点收口研发可开发 + 五道门禁评分卡」见 [`docs/flow/flow-v0.5.12.md`](docs/flow/flow-v0.5.12.md)；更早的模板变更见 [`docs/flow/flow-v0.5.11.md`](docs/flow/flow-v0.5.11.md)，主干历史全图 [`docs/flow/flow-v0.5.2.md`](docs/flow/flow-v0.5.2.md)）
 
 <details>
 <summary>展开主干总图（Mermaid，10 个步骤节点；细枝末节在各版本快照里）</summary>
@@ -95,8 +95,8 @@ flowchart TD
 
 ```bash
 npm i -g <TGZ>                     # 全局装 prd 命令（从 GitHub 压缩包，无需 npm 账号）
-prd install                        # 装 skill 到 pi：~/.pi/agent/skills/prd-workspace/
-prd install --target claude        # 装到 Claude Code：~/.claude/skills/prd-workspace/
+prd install                        # 装 skill 到 canonical：~/.agents/skills/prd-workspace/（pi 1.10+ / Claude Code 等原生读取；全机只留这一份物理副本）
+prd install --target claude        # 特殊需要时才用：会形成第二份副本，canonical 已存在时安装器会警告
 ```
 
 **② npx 一次性安装（不全局装）**
@@ -146,7 +146,7 @@ npx <TGZ> init   # 或装好后：prd init
 
 | 命令 | 作用 | 发布状态 |
 | --- | --- | --- |
-| `prd install [--target pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill | 随仓库发布 |
+| `prd install [--target agents\|pi\|claude] [--dir <目录>]` | 备份旧版 → 整目录镜像安装 skill（默认 agents=~/.agents/skills，全机唯一物理副本；非 canonical 目标且 canonical 已存在时警告） | 随仓库发布 |
 | `prd update [--target ...] [--spec <来源>]` | 从 GitHub main 压缩包拉最新版并安装（默认由 `package.json.repository` 推导） | 随仓库发布 |
 | `prd status [--target ...]` | 对比安装源 vs 目标，列出差异文件 | 随仓库发布 |
 | `prd rollback [--target ...]` | 回滚目标到最近一次备份 | 随仓库发布 |

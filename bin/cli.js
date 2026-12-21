@@ -40,7 +40,10 @@ const GLOBAL_ASSETS = [
 ];
 
 // 安装目标映射（--target；自定义目录用 --dir）
+// 默认 agents = ~/.agents/skills（git 安装默认位置，pi 1.10+ / Claude Code 等原生读取）；
+// pi / claude 目标保留给特殊需要——canonical 副本已存在时再装会形成重复副本，安装时会警告。用户规则：一个 skill 全机只留一份物理副本。
 const TARGETS = {
+  agents: path.join(os.homedir(), '.agents', 'skills', 'prd-workspace'),
   pi: path.join(os.homedir(), '.pi', 'agent', 'skills', 'prd-workspace'),
   claude: path.join(os.homedir(), '.claude', 'skills', 'prd-workspace'),
 };
@@ -109,7 +112,7 @@ function skillVersion(dir) {
 
 function resolveTarget(argv) {
   const customDir = readArg(argv, '--dir');
-  const target = readArg(argv, '--target') || 'pi';
+  const target = readArg(argv, '--target') || 'agents';
   const dst = customDir || TARGETS[target];
   if (!dst) {
     die(`未知安装目标：${target}（支持：${Object.keys(TARGETS).join('、')}，或用 --dir 指定目录）`);
@@ -124,6 +127,10 @@ function backupsDir(dst) {
 // 镜像安装：备份旧版 → 整删重建（旧残留一律清掉）→ 剔除 CHANGELOG.md
 function mirrorInstall(srcDir, dst, label, ver) {
   if (!fs.existsSync(srcDir)) die(`安装源不存在：${srcDir}`);
+  if (dst !== TARGETS.agents && fs.existsSync(TARGETS.agents)) {
+    log(`⚠ canonical 副本已存在：${TARGETS.agents}`);
+    log(`  本次目标 ${dst} 会形成第二份物理副本；确认不会重复再继续，或直接不加 --target 重跑（默认装 canonical）。`);
+  }
   const backup = backupsDir(dst);
   if (fs.existsSync(dst)) {
     const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
@@ -791,8 +798,8 @@ function cmdHelp() {
   log(`prd-workspace CLI（命令名 prd）
 
 安装与更新：
-  prd install [--target pi|claude] [--dir <目录>]   备份旧版 → 镜像安装（默认 pi）
-  prd update  [--target pi|claude] [--dir <目录>]   从 GitHub 仓库拉最新版并安装（先备份）
+  prd install [--target agents|pi|claude] [--dir <目录>]  备份旧版 → 镜像安装（默认 agents=~/.agents/skills，全机唯一物理副本）
+  prd update  [--target agents|pi|claude] [--dir <目录>]  从 GitHub 仓库拉最新版并安装（先备份）
   prd status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异
   prd rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份
 
