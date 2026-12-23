@@ -669,7 +669,8 @@ const FN_TABLES = [
   { mark: '④ 按钮与操作流', name: '按钮与操作流（出现时机/可点击条件/弹窗步骤）', req: true },
   { mark: '⑤ 规则与异常', name: '规则与异常（原文+角标 BR/EX/边界值）', req: true },
   { mark: '⑥ 策略与配置', name: '策略与配置（骨架与可变/内容填法）', req: true },
-  { mark: '⑦ 权限与埋点', name: '权限与埋点（适用时）', req: false },
+  { mark: '⑦ 权限与统计', name: '权限与统计（适用时）', req: false },
+  { mark: '⑧ 系统行为与后续', name: '系统行为与后续（处理环节/系统做什么/成功后/失败后/后续与副作用，V1.18，无界面功能主表）', req: true },
 ];
 
 function checkV15Prototype(file, lines, start, end, issues) {
@@ -781,7 +782,7 @@ function checkDetailMatrix(file, lines, issues, notes) {
   }
 }
 
-// V1.15 功能自包含：每功能四小节 + 七张分表（16 维度），规则/异常写原文+角标
+// V1.15 功能自包含：每功能五小节 + 七张分表（16 维度）+ ⑧ 系统行为与后续（V1.18），规则/异常写原文+角标
 function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
   const fnHeads = [];
   for (let i = start; i < end; i++) {
@@ -792,7 +793,7 @@ function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
     issues.push({ file, line: start, type: '功能明细', msg: '6.2 功能明细下无任何功能节（### 功能 F-xxx，每个功能一节自包含）' });
     return;
   }
-  const FN_HEADS = ['功能描述', '业务流程', '交互说明', '详细说明表'];
+  const FN_HEADS = ['功能描述', '触发与载体', '业务流程', '交互说明', '详细说明表'];
   for (let n = 0; n < fnHeads.length; n++) {
     const h = fnHeads[n];
     const stop = n + 1 < fnHeads.length ? fnHeads[n + 1].i : end;
@@ -800,10 +801,10 @@ function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
     const secText = sec.join('\n');
     for (const hn of FN_HEADS) {
       if (!new RegExp('####\\s*' + hn.replace(/[（）()]/g, '\\$&')).test(secText)) {
-        issues.push({ file, line: h.i + 1, type: '功能明细', msg: `功能 ${h.id} 缺「#### ${hn}」小节（功能自包含四小节：描述/业务流程/交互说明/详细说明表）` });
+        issues.push({ file, line: h.i + 1, type: '功能明细', msg: `功能 ${h.id} 缺「#### ${hn}」小节（功能自包含五小节：描述/触发与载体/业务流程/交互说明/详细说明表，V1.18；V1.15~V1.17 存量按 R2 回填）` });
       }
     }
-    if (/本功能无额外细节/.test(secText)) continue; // 豁免行：仍要求四小节齐全（上面已查）
+    if (/本功能无额外细节/.test(secText)) continue; // 豁免行：仍要求五小节齐全（上面已查）
     if (/\/api\/|(GET|POST|PUT|DELETE)\s+\/|配置中心\s*[`:]/.test(secText)) {
       notes.push({ file, line: h.i + 1, type: "功能明细", msg: `功能 ${h.id} 疑似含研发设计细节（接口路径 / 配置 key）——PRD 只写业务口径（从哪来/谁产生/什么条件），接口与字段定义进技术方案（V1.16 边界）` });
     }
@@ -817,9 +818,12 @@ function checkV15FunctionUnits(file, lines, start, end, issues, notes) {
       let body = 0, na = false;
       for (let j = idx + 1; j < sec.length; j++) {
         const line = sec[j];
-        if (/^####|^\*\*|^###/.test(line.trim()) && j > idx + 1) break;
+        const tt0 = line.trim();
+        // N/A 声明优先判定（表格内 N/A 行与纯文本 N/A 行都算；纯文本行紧跟 mark 行，若不提前会被下方表头跳过逻辑漏掉）
+        if (/本功能不涉及|不适用|N\/A/i.test(tt0)) { na = true; break; }
+        if (/^####|^\*\*|^###/.test(tt0) && j > idx + 1) break;
         if (j <= idx + 2) continue; // 跳过表头行与分隔行，只数真实数据行
-        const tt = line.trim();
+        const tt = tt0;
         if (!tt.startsWith('|')) continue;
         if (/^\|[\s:|-]+\|$/.test(tt)) continue;
         if (/〈示例/.test(tt)) continue;
@@ -1024,7 +1028,7 @@ function cmdCheck(argv) {
   }
 
   for (const file of mdFiles) {
-    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const lines = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n'); // 归一化行尾：CRLF 文件下 findSectionStart 的 (.*)$ 遇 \r 失配，节定位会静默失效
     checkTables(file, lines, issues);
     checkTimes(file, lines, issues, now);
     if (/globals/.test(file) || /(prd|decisions|issues)\.md$/.test(file)) checkTemplateId(file, lines, issues);
